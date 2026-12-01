@@ -364,7 +364,7 @@
           </div>
 
           <div class="f big" id="colBox">
-            <label>정책디렉토리 항목 추가</label>
+            <label>사업정보 항목 추가</label>
             <div class="chips" id="colChips"></div>
           </div>
           <div class="f col4" id="budgetBox">
@@ -510,7 +510,7 @@ async function rpc(fn, args, retry){
 // ===================== 열 정의 (탭별) =====================
 //  오프라인 앱(template.html) 의 COLS 를 이식했습니다. 원문 파일은 Storage 에 올려 두고
 //  이름 옆 📄 로 받습니다(세부사업=예산서 · 공고정보=공고문 · 전부처=사업설명서).
-//  opt:true = '항목 추가' 칩으로 켜고 끕니다. grp 없음/"policy" → 정책디렉토리, "budget" → 예산,
+//  opt:true = '항목 추가' 칩으로 켜고 끕니다. grp 없음/"policy" → 사업정보, "budget" → 예산,
 //  "perf" → 성과평가. local/central 은 그 구분(지자체/중앙부처)에서만 칩을 보여줍니다.
 //  private 버킷이라 링크를 미리 걸 수 없습니다. 누르는 순간 짧게 유효한 주소를 받아 내려받습니다.
 //  세 가지 파일이 한 버킷(docs) 안에 앞머리로 나뉘어 있습니다: budget/ · gonggo/ · allbiz/
