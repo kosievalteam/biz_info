@@ -257,6 +257,10 @@
   tbody td.name{white-space:normal;font-weight:700}
   tbody td.num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
   tbody td.sub{color:var(--muted);font-size:12.5px;white-space:normal}
+  tbody td.ggc{min-width:240px;max-width:420px;color:var(--ink)}
+  tbody td.ggc .gl{padding-left:11px;text-indent:-11px;line-height:1.5}
+  tbody td.ggc .gl + .gl{margin-top:2px}
+  tbody td.ggc .gl.gs{padding-left:22px;text-indent:-9px;color:var(--muted)}
   /* 공고문 내려받기 칸 - 아이콘 하나뿐이라 가운데로 모읍니다 */
   tbody td.file{text-align:center;white-space:nowrap}
   tbody td.file a.doc{margin-left:0}
@@ -610,6 +614,14 @@ function allDocIcon(r){
 
 function tagCell(v, cls){ return v ? "<span class='tag" + (cls?" "+cls:"") + "'>" + esc(v) + "</span>" : ""; }
 function linesCell(v){ return String(v || "").split("\n").map(esc).join("<br>"); }
+//  지원내용(공고): 문구마다 한 줄(- ), 문구 안에 ' - ' 로 이어 쓴 하위 항목은 줄을 나눠 들여 씁니다(· ).
+//  앞이 띄어 쓰인 '-' 를 나눕니다(' -지식산업센터…' 처럼 뒤가 붙은 것 포함). 'R&D-연계' 같은 붙임표는 그대로.
+//  오프라인판 ggContCell 과 같은 규칙.
+function ggContCell(v){
+  const ls = String(v || "").split("\n").map(s => s.trim()).filter(Boolean);
+  return "<td class='sub ggc'>" + ls.map(l => l.replace(/^-\s*/, "").split(/\s+-\s*/).map(s => s.trim()).filter(Boolean)
+    .map((p, i) => "<div class='" + (i ? "gl gs" : "gl") + "'>" + (i ? "· " : "- ") + esc(p) + "</div>").join("")).join("") + "</td>";
+}
 const GONGGO_URL = id => (id && /^PBLN_/.test(id))
   ? "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=" + encodeURIComponent(id) : "";
 
@@ -671,7 +683,8 @@ const COLS = {
        const v = (r["내역목적"] && r["내역목적"].trim()) || [r["세부목적"], r["세부내용"]].filter(Boolean).join(" ");
        return "<td class='sub'>"+linesCell(v)+"</td>";
      }},
-    {key:"공고지원내용", label:"지원내용(공고)", opt:true, nosort:true, cls:"sub", chip:"지원내용(공고)"},
+    {key:"공고지원내용", label:"지원내용(공고)", opt:true, nosort:true, cls:"sub", chip:"지원내용(공고)",
+     cell:r=>ggContCell(r["공고지원내용"])},
     {key:"수혜대상", label:"사업수혜대상", opt:true},
     {key:"세부추진기관", label:"사업시행주체", opt:true},
     {key:"비고", label:"비고", opt:true, nosort:true, cls:"sub",
