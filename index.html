@@ -404,6 +404,10 @@
 
       <div class="toolbar">
         <div class="count" id="count"></div>
+        <label class="count ggunl" id="ggUnlinkedBox" style="display:none"
+               title="기업마당·IRIS 공고 가운데 예산 사업 목록의 세부·내역사업과 짝지어지지 않은 공고도 함께 봅니다">
+          <input type="checkbox" id="ggUnlinked"> 사업 미연결 공고도 보기
+        </label>
         <div class="grow"></div>
         <label class="count">페이지당
           <select id="pageSize">
@@ -511,9 +515,17 @@ async function rpc(fn, args, retry){
     return rpc(fn, args, true);
   }
   const j = await r.json().catch(() => null);
+  //  서버 함수가 아직 새 인자(p_unlinked)를 모르면(PGRST202) 그 인자를 빼고 한 번 더 부릅니다.
+  //  setup.sql 의 gonggo_search 를 다시 실행하기 전에도 화면이 멈추지 않게 하려는 것입니다(그동안은 미연결 공고도 함께 보임).
+  if(!r.ok && j && j.code === "PGRST202" && args && "p_unlinked" in args){
+    GG_UNLINKED_UNSUPPORTED = true;
+    const a2 = Object.assign({}, args); delete a2.p_unlinked;
+    return rpc(fn, a2, retry);
+  }
   if(!r.ok) throw new Error((j && (j.message || j.hint)) || ("조회 실패 (" + r.status + ")"));
   return j;
 }
+let GG_UNLINKED_UNSUPPORTED = false;
 
 // ===================== 열 정의 (탭별) =====================
 //  오프라인 앱(template.html) 의 COLS 를 이식했습니다. 원문 파일은 Storage 에 올려 두고
@@ -737,7 +749,8 @@ const COLS = {
      cell:r=>"<td class='name'>"+(r["세부사업명"]?esc(r["세부사업명"]):"<span class='tag'>사업 미연결</span>")+"</td>"},
     {key:"내역사업명", label:"내역사업명", cls:"name"},
     {key:"공고명", label:"공고명", cls:"name", cell:gonggoNameCell},
-    //  공고를 어디서 가져왔는지(2026-12-02): 기업마당 · 기업마당(보관, 2020~2025 일괄 자료) · IRIS(범부처 R&D 공고)
+    //  공고를 어디서 가져왔는지(2026-12-02): 기업마당 · IRIS(범부처 R&D 공고) · 기업마당·IRIS.
+    //  2020~2025 일괄 자료(공고ID 'ARC_…')도 출처는 기업마당이라 따로 표시하지 않습니다.
     //  · 기업마당·IRIS(양쪽에 다 올라온 공고 — 기업마당 행만 싣는다)
     {key:"공고출처", label:"공고 출처", cls:"sub",
      cell:r=>"<td class='sub'>"+(r["공고출처"]?tagCell(r["공고출처"], /IRIS/.test(r["공고출처"])?"g":""):"")+"</td>"},
@@ -792,6 +805,7 @@ const state = {
   somewonA: new Set(), sectorA: new Set(),
   q: "",
   searchFields: DEFAULT_SEARCH_FIELDS(),
+  ggUnlinked: false,        // 공고정보 탭: 사업 미연결 공고도 보기(기본은 연결된 공고만, 2026-12-02)
   sort: "세부예산", desc: true,
   page: 1, size: 20,
   extraCols: DEFAULT_EXTRA(),
@@ -1106,6 +1120,7 @@ function buildQuery(limit, offset){
       p_sector: state.sector.size ? [...state.sector] : null,
       p_naesector: state.naeSector.size ? [...state.naeSector] : null,
       p_f_name: f.has("name"), p_f_gonggomyeong: f.has("gonggomyeong"), p_f_suhaeng: f.has("suhaeng"),
+      p_unlinked: state.ggUnlinked,
     })];
   }
   const f = state.searchFields["기본"];
@@ -1200,6 +1215,7 @@ async function setMode(mode, resetFilters){
     state.somewonA.clear(); state.sectorA.clear();
   }
   buildRail();
+  $("#ggUnlinkedBox").style.display = mode==="공고" ? "" : "none";
   try{ await ensureFilters(mode); }catch(e){ /* buildFilterPanel 이 빈 목록으로 처리합니다 */ }
   buildFilterPanel();
   buildAllChipGroups();
@@ -1214,6 +1230,7 @@ $("#q").addEventListener("input", e => {
   window.__qTimer = setTimeout(() => search(true), 300);
 });
 $("#pageSize").addEventListener("change", e => { state.size = Number(e.target.value); search(true); });
+$("#ggUnlinked").addEventListener("change", e => { state.ggUnlinked = e.target.checked; search(true); });
 $("#exportCsv").addEventListener("click", exportCsv);
 $("#reset").addEventListener("click", () => {
   const F = curFilters();
