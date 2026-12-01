@@ -643,15 +643,19 @@ function ggContCell(v){
   return "<td class='sub ggc'>" + ls.map(l => l.replace(/^-\s*/, "").split(/\s+-\s*/).map(s => s.trim()).filter(Boolean)
     .map((p, i) => "<div class='" + (i ? "gl gs" : "gl") + "'>" + (i ? "· " : "- ") + esc(p) + "</div>").join("")).join("") + "</td>";
 }
-const GONGGO_URL = id => (id && /^PBLN_/.test(id))
-  ? "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=" + encodeURIComponent(id) : "";
+//  공고 원문 링크 — 기업마당 공고(PBLN_…)는 기업마당, IRIS 공고(IRIS_<ancmId>, 2026-12-02 추가)는 IRIS 상세 화면.
+const GONGGO_URL = id => !id ? ""
+  : /^PBLN_/.test(id) ? "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=" + encodeURIComponent(id)
+  : /^IRIS_/.test(id) ? "https://www.iris.go.kr/contents/retrieveBsnsAncmView.do?ancmId=" + encodeURIComponent(id.slice(5))
+  : "";
 
 function gonggoNameCell(r){
   const nm = r["공고명"] || "";
   const id = r["링크ID"] || r["공고ID"] || "";
   const url = GONGGO_URL(id);
+  const site = /^IRIS_/.test(id) ? "IRIS" : "기업마당";
   const tip = (r["링크ID"] && r["링크종류"] !== "공고")
-    ? "기업마당에서 통합 공고 보기 (인터넷 필요)" : "기업마당에서 공고 보기 (인터넷 필요)";
+    ? site + "에서 통합 공고 보기 (인터넷 필요)" : site + "에서 공고 보기 (인터넷 필요)";
   const est = (r["매핑출처"] || "").startsWith("자동") ? " " + tagCell("추정") : "";
   const label = esc(nm) + est;
   return "<td class='name'>" + (url
@@ -733,6 +737,10 @@ const COLS = {
      cell:r=>"<td class='name'>"+(r["세부사업명"]?esc(r["세부사업명"]):"<span class='tag'>사업 미연결</span>")+"</td>"},
     {key:"내역사업명", label:"내역사업명", cls:"name"},
     {key:"공고명", label:"공고명", cls:"name", cell:gonggoNameCell},
+    //  공고를 어디서 가져왔는지(2026-12-02): 기업마당 · 기업마당(보관, 2020~2025 일괄 자료) · IRIS(범부처 R&D 공고)
+    //  · 기업마당·IRIS(양쪽에 다 올라온 공고 — 기업마당 행만 싣는다)
+    {key:"공고출처", label:"공고 출처", cls:"sub",
+     cell:r=>"<td class='sub'>"+(r["공고출처"]?tagCell(r["공고출처"], /IRIS/.test(r["공고출처"])?"g":""):"")+"</td>"},
     //  공고문 원문 내려받기. 화면에는 📄 하나만, 내보내기(CSV)에는 파일 이름이 들어갑니다.
     //  파일이 없는 행은 빈칸입니다 - 아이콘이 보이면 반드시 열립니다.
     {key:"공고문", label:"공고문", nosort:true,
