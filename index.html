@@ -261,6 +261,10 @@
   tbody td.ggc .gl{padding-left:11px;text-indent:-11px;line-height:1.5}
   tbody td.ggc .gl + .gl{margin-top:2px}
   tbody td.ggc .gl.gs{padding-left:22px;text-indent:-9px;color:var(--muted)}
+  tbody td.calc{min-width:280px;max-width:520px;font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink)}
+  tbody td.calc .cl{line-height:1.5}
+  tbody td.calc .cl + .cl{margin-top:2px}
+  tbody td.calc .cl.ci{padding-left:22px;text-indent:-11px}
   /* 공고문 내려받기 칸 - 아이콘 하나뿐이라 가운데로 모읍니다 */
   tbody td.file{text-align:center;white-space:nowrap}
   tbody td.file a.doc{margin-left:0}
@@ -617,6 +621,23 @@ function linesCell(v){ return String(v || "").split("\n").map(esc).join("<br>");
 //  지원내용(공고): 문구마다 한 줄(- ), 문구 안에 ' - ' 로 이어 쓴 하위 항목은 줄을 나눠 들여 씁니다(· ).
 //  앞이 띄어 쓰인 '-' 를 나눕니다(' -지식산업센터…' 처럼 뒤가 붙은 것 포함). 'R&D-연계' 같은 붙임표는 그대로.
 //  오프라인판 ggContCell 과 같은 규칙.
+//  예산 산출근거: 원문 줄은 그대로, 한 줄 안의 '- (내용)'·'- (산출)' 같은 항목은 나눠 한 단 들여 씁니다.
+//  줄 머리·공백 뒤, 또는 '%' ')' '원' 바로 뒤의 '- ' 를 나누고, 뒤가 '→'(줄표)·숫자(범위)면 그대로 둡니다.
+//  오프라인판 calcCell 과 같은 규칙.
+const CALC_SPLIT = /(?:\s+|(?<=[%)원]))-\s+(?![→\d])|(?<=\S)-\s+(?=\()/;   // '요구- (산출)' 도 나눔
+const CALC_HEAD  = /^-\s+(?![→\d])/;                 // 줄 머리의 항목 표시 '- '
+function calcCell(v){
+  const out = [];
+  String(v || "").split("\n").map(s => s.trim()).filter(Boolean).forEach(line => {
+    const head = CALC_HEAD.test(line);
+    line.replace(CALC_HEAD, "").split(CALC_SPLIT).map(s => s.trim()).forEach((p, i) => {
+      if(!p) return;
+      const sub = head || i > 0;
+      out.push("<div class='" + (sub ? "cl ci" : "cl") + "'>" + (sub ? "- " : "") + esc(p) + "</div>");
+    });
+  });
+  return "<td class='sub calc'>" + out.join("") + "</td>";
+}
 function ggContCell(v){
   const ls = String(v || "").split("\n").map(s => s.trim()).filter(Boolean);
   return "<td class='sub ggc'>" + ls.map(l => l.replace(/^-\s*/, "").split(/\s+-\s*/).map(s => s.trim()).filter(Boolean)
@@ -695,7 +716,8 @@ const COLS = {
     {key:"지원분야중분류", label:"분야(중분류)", opt:true, grp:"policy"},
     {key:"지원분야소분류", label:"지원대상", opt:true, grp:"policy"},
     {key:"지원산업", label:"지원산업", opt:true, grp:"policy"},
-    {key:"내역산출근거", label:"예산 산출근거", opt:true, nosort:true, cls:"sub", central:true, chip:"예산 산출근거"},
+    {key:"내역산출근거", label:"예산 산출근거", opt:true, nosort:true, cls:"sub", central:true, chip:"예산 산출근거",
+     cell:r=>calcCell(r["내역산출근거"])},
     {key:"평가등급", label:"평가등급", opt:true, grp:"perf", nosort:true, central:true},
     {key:"국비", label:"국비(백만원)", opt:true, grp:"budget", num:true, local:true},
     {key:"지방비", label:"지방비(백만원)", opt:true, grp:"budget", num:true, local:true},
