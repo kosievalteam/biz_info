@@ -725,6 +725,24 @@ function chugyeongHtml(r){
   return "<span title=\"" + esc(tip) + "\">" + numFmt(r["당해추경"]) + "</span>" +
     (n ? " <span class='tag" + (pending ? " est" : "") + "' style='font-size:10.5px;padding:1px 6px'>" + esc(n + (pending ? " 제출안" : "")) + "</span>" : "");
 }
+//  평가등급 — 행 자신의 값이 없으면 같은 소관·세부사업명의 다른 연도 결과("평가등급_연계")를
+//  'OOOO년 자료' 꼬리표와 함께 보여 줍니다(supabase/eval_fill.sql). 내보내기에도 연도를 적습니다.
+function evalPick(r){
+  if(r["평가등급"]) return {g: r["평가등급"], y: null};
+  if(r["평가등급_연계"]) return {g: r["평가등급_연계"], y: r["평가자료연도"]};
+  return null;
+}
+function evalCell(r){
+  const e = evalPick(r);
+  if(!e) return "<td></td>";
+  return "<td>" + bmGrade(e.g) + (e.y && String(e.y) !== String(r.year)
+    ? " <span class='tag est' style='font-size:10.5px;padding:1px 6px' title='이 연도에는 성과평가 결과가 없어 같은 소관·세부사업명의 " +
+      esc(e.y) + "년 자료 결과를 보여 줍니다'>" + esc(e.y) + "년 자료</span>" : "") + "</td>";
+}
+function evalVal(r){
+  const e = evalPick(r);
+  return !e ? "" : e.g + (e.y && String(e.y) !== String(r.year) ? " (" + e.y + "년 자료)" : "");
+}
 function tagCell(v, cls){ return v ? "<span class='tag" + (cls?" "+cls:"") + "'>" + esc(v) + "</span>" : ""; }
 function linesCell(v){ return String(v || "").split("\n").map(esc).join("<br>"); }
 //  지원내용(공고): 문구마다 한 줄(- ), 문구 안에 ' - ' 로 이어 쓴 하위 항목은 줄을 나눠 들여 씁니다(· ).
@@ -796,7 +814,7 @@ const COLS = {
     {key:"세부추진기관", label:"사업시행주체", opt:true},
     {key:"비고", label:"비고", opt:true, nosort:true, cls:"sub",
      cell:r=>"<td class='sub'>"+linesCell(r["비고"])+"</td>"},
-    {key:"평가등급", label:"평가등급", opt:true, grp:"perf", nosort:true, central:true},
+    {key:"평가등급", label:"평가등급", opt:true, grp:"perf", nosort:true, central:true, cell:evalCell, val:evalVal},
     {key:"전전년결산", label:"전전년 결산", opt:true, grp:"budget", num:true, central:true, chip:"전전년 결산"},
     {key:"전년본예산", label:"전년 본예산", opt:true, grp:"budget", num:true, central:true, chip:"전년 본예산"},
     {key:"전년추경", label:"전년 추경", opt:true, grp:"budget", num:true, central:true, chip:"전년 추경"},
@@ -838,7 +856,7 @@ const COLS = {
     {key:"지원산업", label:"지원산업", opt:true, grp:"policy"},
     {key:"내역산출근거", label:"예산 산출근거", opt:true, nosort:true, cls:"sub", central:true, chip:"예산 산출근거",
      cell:r=>calcCell(r["내역산출근거"])},
-    {key:"평가등급", label:"평가등급", opt:true, grp:"perf", nosort:true, central:true},
+    {key:"평가등급", label:"평가등급", opt:true, grp:"perf", nosort:true, central:true, cell:evalCell, val:evalVal},
     {key:"국비", label:"국비(백만원)", opt:true, grp:"budget", num:true, local:true},
     {key:"지방비", label:"지방비(백만원)", opt:true, grp:"budget", num:true, local:true},
     {key:"내역예산", label:"예산(백만원)", num:true},
