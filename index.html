@@ -626,7 +626,7 @@
         · 사업별 상세정보 및 예산서는 중앙부처는 <b>열린재정</b>의 재정사업별 상세설명자료,
         지자체는 <b>지방재정365</b>의 지자체별 예산서 및 세부사업별 세출현황을 토대로 합니다.<br>
         · <b>세부사업명·내역사업명</b>을 누르면 그 사업의 모든 항목(개요·목적·예산·내역사업·연계 공고)을 한 화면에 모아 보여 주는 창이 뜹니다.<br>
-        · 지자체 세부사업의 <b>당해년도 추경</b>은 시도 추경 세출예산사업명세서에서 찾은 값입니다. 명세서에는 예산이 바뀐 사업만 실리므로, 빈칸은 추경 변동이 없었거나 명세서에서 찾지 못한 사업입니다.<br>
+        · 지자체 세부사업의 <b>당해년도 추경</b>은 시도 추경 세출예산사업명세서에서 찾은 값입니다. 명세서에는 예산이 바뀐 사업만 실리므로, 빈칸은 추경 변동이 없었거나 명세서에서 찾지 못한 사업입니다. 옆 꼬리표의 '2차 · 10.12 의결'은 그 사업이 마지막으로 바뀐 차수(2차 추경)와 의결일입니다(의결일을 못 찾으면 게시일, 둘 다 없으면 생략).<br>
         · 예산 단위는 <b>백만원</b>이며, 빈칸은 자료가 없다는 뜻입니다(0이 아닙니다).<br>
         · <b>📄</b>를 누르면 원문 파일을 바로 받습니다(2023~2027년) — 세부사업과 전부처 재정사업 탭은 <b>예산서</b>,
         공고정보 탭은 <b>공고문</b>입니다. 전부처 재정사업 탭의 2027년 예산서는 <b>정부안</b> 기준입니다.
@@ -835,15 +835,50 @@ function allDocIcon(r){
   return fileIcon(r["예산서키"], r["예산서"], "사업설명서 내려받기");
 }
 
-//  당해년도 추경 값 + 회차 꼬리표. 제출안(의회 의결 전)은 점선 꼬리표로 알립니다.
+//  당해년도 추경 값 + 차수·날짜 꼬리표 (예: '2차 · 10.12 의결').
+//  'N회'만 쓰면 누적 N번인지 N번째인지 헷갈려 '차'로 적고, 날짜를 붙입니다(2026-12-16).
+//  날짜는 chugyeong_doc 의 의결일, 없으면 게시일('게시'), 둘 다 없으면 생략합니다.
+//  제출안(의회 의결 전)은 점선 꼬리표로 알립니다. 마우스를 올리면 차수별 이력이 보입니다.
+function cgDate(d, full){
+  if(!d) return "";
+  const p = String(d).slice(0, 10).split("-");
+  return full ? p.join(".") : p[1] + "." + p[2];
+}
+function cgSigned(v){ return v == null ? "" : (Number(v) > 0 ? "+" : "") + numFmt(v); }
+function cgLabel(r, full){
+  if(!r["추경회차"]) return "";
+  const pending = /제출/.test(r["추경상태"] || "");
+  const w = r["추경일"] ? cgDate(r["추경일"], full) + " " + (r["추경일구분"] || "") : "";
+  return r["추경회차"] + "차" + (pending ? " 제출안" : "") + (w ? " · " + w.trim() : "");
+}
+function cgHistory(r){
+  const h = Array.isArray(r["추경이력"]) ? r["추경이력"] : [];
+  return h.length ? h : (r["추경회차"] ? [{차수: r["추경회차"], 예산: r["당해추경"], 증감: r["추경증감"], 상태: r["추경상태"],
+                                          날짜: r["추경일"], 날짜구분: r["추경일구분"]}] : []);
+}
 function chugyeongHtml(r){
   if(r["당해추경"] == null) return "";
-  const n = r["추경회차"] ? r["추경회차"] + "회" : "";
   const pending = /제출/.test(r["추경상태"] || "");
-  const tip = (n ? n + " 추경" : "추경") + (r["추경상태"] ? " · " + r["추경상태"] : "") +
-              (r["추경증감"] != null ? " · 증감 " + numFmt(r["추경증감"]) + "백만원" : "");
+  const tip = cgHistory(r).map(h => h.차수 + "차 추경" + (h.날짜 ? " (" + cgDate(h.날짜, true) + " " + (h.날짜구분 || "") + ")" : "") +
+              (h.상태 && h.상태 !== "확정" ? " [" + h.상태 + "]" : "") + ": " + numFmt(h.예산) + "백만원" +
+              (h.증감 != null ? " (증감 " + cgSigned(h.증감) + ")" : "")).join("\n");
+  const lab = cgLabel(r);
   return "<span title=\"" + esc(tip) + "\">" + numFmt(r["당해추경"]) + "</span>" +
-    (n ? " <span class='tag" + (pending ? " est" : "") + "' style='font-size:10.5px;padding:1px 6px'>" + esc(n + (pending ? " 제출안" : "")) + "</span>" : "");
+    (lab ? " <span class='tag" + (pending ? " est" : "") + "' style='font-size:10.5px;padding:1px 6px;white-space:nowrap' title=\"" + esc(tip) + "\">" + esc(lab) + "</span>" : "");
+}
+//  팝업용 — 차수별 추경 이력 표
+function bmCgSec(r){
+  const h = cgHistory(r);
+  if(!h.length) return "";
+  const t = "<div class='bm-list'><table><thead><tr><th>차수</th><th>의결·게시일</th><th>상태</th>" +
+    "<th class='num'>추경 후 예산(백만원)</th><th class='num'>증감(백만원)</th></tr></thead><tbody>" +
+    h.map(x => "<tr><td><b>" + esc(x.차수) + "차 추경</b></td>" +
+      "<td>" + (x.날짜 ? esc(cgDate(x.날짜, true)) + " <span class='sub'>" + esc(x.날짜구분 || "") + "</span>" : "<span class='sub'>미확인</span>") + "</td>" +
+      "<td>" + (/제출/.test(x.상태 || "") ? "<span class='tag est'>" + esc(x.상태) + "</span>" : esc(x.상태 || "")) + "</td>" +
+      "<td class='num'>" + numFmt(x.예산) + "</td><td class='num'>" + cgSigned(x.증감) + "</td></tr>").join("") +
+    "</tbody></table></div>";
+  return bmSec("당해년도 추경 이력", t + "<div class='bm-note'>시도 추경 세출예산사업명세서에는 보통 예산이 바뀐 사업만 실려, " +
+    "이 사업이 빠진 차수는 표에 없습니다. 날짜는 의결일이며, 의결일을 못 찾은 차수는 게시일을 적거나 비워 두었습니다.</div>", h.length);
 }
 //  성과평가 결과 — **평가 연도별 칸**(2024년도·2025년도·2026년도 평가).
 //  DB 의 평가등급은 '2024년도 중소기업지원사업 성과평가' 결과이고 2023년 사업 줄에 붙어 있습니다
@@ -1691,10 +1726,11 @@ function bmSebuBody(d){
   const kp = bmKpis([
     ["예산", r["세부예산"], true],
     ...(local ? [["국비", r["국비합"]], ["지방비", r["지방비합"]],
-                 ["당해년도 추경" + (r["추경회차"] ? " (" + r["추경회차"] + "회" + (/제출/.test(r["추경상태"] || "") ? " 제출안" : "") + ")" : ""), r["당해추경"]]]
+                 ["당해년도 추경" + (r["추경회차"] ? " (" + cgLabel(r, true) + ")" : ""), r["당해추경"]]]
               : [["전년 본예산", r["전년본예산"]], ["전년 추경", r["전년추경"]], ["전전년 결산", r["전전년결산"]], ["예산 증감액", r["예산증감액"]]]),
   ]);
   return kp +
+    (local ? bmCgSec(r) : "") +
     bmSec("사업 개요", bmDl(bmSebuItems(r))) +
     bmSec("사업 내용", bmDl(bmSebuText(r))) +
     bmEvalSec(d, r, "성과평가 결과") +
