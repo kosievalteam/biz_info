@@ -506,6 +506,7 @@
         · 사업별 상세정보 및 예산서는 중앙부처는 <b>열린재정</b>의 재정사업별 상세설명자료,
         지자체는 <b>지방재정365</b>의 지자체별 예산서 및 세부사업별 세출현황을 토대로 합니다.<br>
         · <b>세부사업명·내역사업명</b>을 누르면 그 사업의 모든 항목(개요·목적·예산·내역사업·연계 공고)을 한 화면에 모아 보여 주는 창이 뜹니다.<br>
+        · 지자체 세부사업의 <b>당해년도 추경</b>은 시도 추경 세출예산사업명세서에서 찾은 값입니다. 명세서에는 예산이 바뀐 사업만 실리므로, 빈칸은 추경 변동이 없었거나 명세서에서 찾지 못한 사업입니다.<br>
         · 예산 단위는 <b>백만원</b>이며, 빈칸은 자료가 없다는 뜻입니다(0이 아닙니다).<br>
         · <b>📄</b>를 누르면 원문 파일을 바로 받습니다(2023~2027년) — 세부사업과 전부처 재정사업 탭은 <b>예산서</b>,
         공고정보 탭은 <b>공고문</b>입니다. 전부처 재정사업 탭의 2027년 예산서는 <b>정부안</b> 기준입니다.
@@ -714,6 +715,16 @@ function allDocIcon(r){
   return fileIcon(r["예산서키"], r["예산서"], "사업설명서 내려받기");
 }
 
+//  당해년도 추경 값 + 회차 꼬리표. 제출안(의회 의결 전)은 점선 꼬리표로 알립니다.
+function chugyeongHtml(r){
+  if(r["당해추경"] == null) return "";
+  const n = r["추경회차"] ? r["추경회차"] + "회" : "";
+  const pending = /제출/.test(r["추경상태"] || "");
+  const tip = (n ? n + " 추경" : "추경") + (r["추경상태"] ? " · " + r["추경상태"] : "") +
+              (r["추경증감"] != null ? " · 증감 " + numFmt(r["추경증감"]) + "백만원" : "");
+  return "<span title=\"" + esc(tip) + "\">" + numFmt(r["당해추경"]) + "</span>" +
+    (n ? " <span class='tag" + (pending ? " est" : "") + "' style='font-size:10.5px;padding:1px 6px'>" + esc(n + (pending ? " 제출안" : "")) + "</span>" : "");
+}
 function tagCell(v, cls){ return v ? "<span class='tag" + (cls?" "+cls:"") + "'>" + esc(v) + "</span>" : ""; }
 function linesCell(v){ return String(v || "").split("\n").map(esc).join("<br>"); }
 //  지원내용(공고): 문구마다 한 줄(- ), 문구 안에 ' - ' 로 이어 쓴 하위 항목은 줄을 나눠 들여 씁니다(· ).
@@ -792,6 +803,10 @@ const COLS = {
     {key:"예산증감액", label:"예산 증감액", opt:true, grp:"budget", num:true, central:true, chip:"예산 증감액"},
     {key:"국비합", label:"국비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"국비"},
     {key:"지방비합", label:"지방비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"지방비"},
+    //  당해년도 추경(2026-12-16) — 시도 추경 세출예산사업명세서(chugyeong_budget)에서 이름으로 짝지은 값.
+    //  명세서에는 예산이 바뀐 사업만 실려, 없는 사업은 빈칸입니다(본예산으로 채우지 않음). supabase/chugyeong_sebu.sql
+    {key:"당해추경", label:"당해년도 추경(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"당해년도 추경",
+     cell:r=>"<td class='num'>"+chugyeongHtml(r)+"</td>"},
     {key:"세부예산", label:"예산(백만원)", num:true},
   ],
   내역: [
@@ -1529,7 +1544,8 @@ function bmSebuBody(d){
   const r = d.row, local = r.gubun === "지자체";
   const kp = bmKpis([
     ["예산", r["세부예산"], true],
-    ...(local ? [["국비", r["국비합"]], ["지방비", r["지방비합"]]]
+    ...(local ? [["국비", r["국비합"]], ["지방비", r["지방비합"]],
+                 ["당해년도 추경" + (r["추경회차"] ? " (" + r["추경회차"] + "회" + (/제출/.test(r["추경상태"] || "") ? " 제출안" : "") + ")" : ""), r["당해추경"]]]
               : [["전년 본예산", r["전년본예산"]], ["전년 추경", r["전년추경"]], ["전전년 결산", r["전전년결산"]], ["예산 증감액", r["예산증감액"]]]),
   ]);
   return kp +
