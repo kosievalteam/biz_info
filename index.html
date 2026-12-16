@@ -344,6 +344,11 @@
   .bm-list thead th{cursor:default;padding:7px 10px}
   .bm-list tbody td{padding:7px 10px;font-size:12.5px}
   .bm-list .tag{white-space:nowrap}
+  .grade{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12px;font-weight:800;white-space:nowrap;
+    background:var(--dim-bg);color:var(--ink);border:1px solid var(--line)}
+  .grade.good{background:#e8f7ee;color:#1e7d3c;border-color:#bfe6cc}
+  .grade.bad{background:#fdf1e7;color:var(--warn);border-color:#f3d2b3}
+  .bm-eval-now{background:var(--soft)}
   .bm-note{font-size:12px;color:var(--muted);padding:10px 2px}
   .bm-foot{font-size:11.5px;color:var(--muted);margin-top:16px;line-height:1.6}
   body.bm-open{overflow:hidden}
@@ -1328,6 +1333,20 @@ async function bmFetchNae(k){
   const rows = ((res && res.rows) || []).filter(r => bmSameSebu(r, k) && r["내역사업명"] === k.nae);
   return (k.id && rows.find(r => r.id === k.id)) || rows[0] || null;
 }
+//  성과평가 결과 — 세부사업 단위 값인데 **일부 연도 자료(현재 2023년)에만** 들어 있습니다.
+//  그래서 보고 있는 연도만이 아니라 같은 소관·세부사업명의 모든 연도에서 모아 옵니다.
+//  (biz 의 내역 줄마다 같은 등급이 붙어 있고, 등급이 있는 줄은 모두 내역사업명이 있어 naeyeok_search 로 다 잡힙니다.)
+async function bmFetchEval(k){
+  if(k.gubun !== "중앙부처") return [];
+  const res = await rpc("naeyeok_search", Object.assign(bmArgs(k, k.sebu, {p_sort: "year", p_desc: true}), {p_years: null}));
+  const seen = {};
+  ((res && res.rows) || []).forEach(r => {
+    if(r["소관"] !== k.somewon || r["세부사업명"] !== k.sebu || !bmHas(r["평가등급"])) return;
+    const key = r.year + "|" + r["평가등급"] + "|" + (r["성과평가"] || "");
+    if(!seen[key]) seen[key] = {year: r.year, grade: r["평가등급"], report: r["성과평가"] || ""};
+  });
+  return Object.values(seen).sort((a, b) => b.year - a.year);
+}
 async function bmFetchGonggo(k, byNae){
   const res = await rpc("gonggo_search", bmArgs(k, k.sebu, {p_sort: "공고일", p_desc: true, p_unlinked: false}));
   return ((res && res.rows) || []).filter(r => bmSameSebu(r, k) && (!byNae || r["내역사업명"] === k.nae));
@@ -1445,7 +1464,6 @@ function bmSebuItems(r){
     bmI("사업기간", r["세부기간"]), bmI("지원형태", r["세부지원"]),
     bmI("사업시행주체", r["세부추진기관"]),
     local ? null : bmIN("지원규모", r["지원규모"], "백만원"),
-    local ? null : bmI("평가등급", r["평가등급"]),
     bmI("추진근거", r["근거법령"], true),
   ];
 }
@@ -1482,6 +1500,31 @@ function bmListSec(title, list, table){
   return bmSec(title, list.length ? table : "<div class='bm-note'>연결된 항목이 없습니다.</div>", list.length);
 }
 
+function bmGrade(g){
+  const cls = /우수/.test(g) ? " good" : /개선|미흡|부진/.test(g) ? " bad" : "";
+  return "<span class='grade" + cls + "'>" + esc(g) + "</span>";
+}
+//  성과평가 결과 칸. 중앙부처만 그립니다(지자체 사업은 성과평가 대상이 아닙니다).
+function bmEvalSec(d, r, title){
+  if(r.gubun !== "중앙부처") return "";
+  const list = d.evals;
+  if(list === null) return bmSec(title, "<div class='bm-note'>성과평가 결과를 받지 못했습니다.</div>");
+  if(!list.length) return bmSec(title, "<div class='bm-note'>이 세부사업에는 성과평가 결과가 없습니다.</div>");
+  const rows = list.map(e => {
+    const parts = String(e.report).split("/");
+    const file = parts.pop(), area = parts.join("/");
+    return "<tr" + (String(e.year) === String(r.year) ? " class='bm-eval-now'" : "") + ">" +
+      "<td>" + esc(e.year) + "년 자료</td><td>" + bmGrade(e.grade) + "</td>" +
+      "<td class='sub'>" + esc(area) + "</td><td class='sub'>" + esc(file) + "</td></tr>";
+  }).join("");
+  const other = list.some(e => String(e.year) !== String(r.year));
+  return bmSec(title,
+    "<div class='bm-list'><table><thead><tr><th>자료 연도</th><th>평가등급</th><th>평가 분야</th><th>평가 보고서</th></tr></thead>" +
+    "<tbody>" + rows + "</tbody></table></div>" +
+    (other ? "<div class='bm-note'>성과평가 결과는 일부 연도 자료에만 있어, 같은 소관·세부사업명의 다른 연도 결과를 함께 보여 줍니다.</div>" : ""),
+    list.length);
+}
+
 function bmSebuBody(d){
   const r = d.row, local = r.gubun === "지자체";
   const kp = bmKpis([
@@ -1492,6 +1535,7 @@ function bmSebuBody(d){
   return kp +
     bmSec("사업 개요", bmDl(bmSebuItems(r))) +
     bmSec("사업 내용", bmDl(bmSebuText(r))) +
+    bmEvalSec(d, r, "성과평가 결과") +
     bmListSec("내역사업", d.naeList, bmNaeTable(d.naeList || [], local)) +
     bmListSec("연계 공고", d.gonggo, bmGonggoTable(d.gonggo || [], true));
 }
@@ -1510,7 +1554,6 @@ function bmNaeBody(d){
     bmI("지원대상", r["지원분야소분류"]), bmI("지원산업", r["지원산업"]),
     bmI("지원형태", r["내역지원"]), bmI("사업기간", r["내역기간"]),
     bmI("사업시행주체", r["내역추진기관"]),
-    local ? null : bmI("평가등급", r["평가등급"]),
   ]);
   const naeText = bmDl([
     ownMok ? bmI("사업목적·내용", r["내역목적"], true) : null,
@@ -1532,6 +1575,7 @@ function bmNaeBody(d){
     bmSec("사업 내용", naeText) +
     bmSec("예산", calc) +
     bmSec("상위 세부사업", parent) +
+    bmEvalSec(d, r, "성과평가 결과 (세부사업 단위)") +
     bmListSec("연계 공고", d.gonggo, bmGonggoTable(d.gonggo || [], false));
 }
 
@@ -1557,15 +1601,15 @@ async function bmRender(entry){
   if(entry.data) return;                       // ← 이전으로 돌아온 화면은 다시 받지 않습니다
   try{
     const soft = p => p.catch(() => null);     // 목록 하나가 실패해도 본문은 보여 줍니다
-    let row, naeList = [], gonggo;
+    let row, naeList = [], gonggo, evals;
     if(entry.kind === "sebu"){
-      [row, naeList, gonggo] = await Promise.all([
-        entry.row ? entry.row : bmFetchSebu(k), soft(bmFetchNaeList(k)), soft(bmFetchGonggo(k, false))]);
+      [row, naeList, gonggo, evals] = await Promise.all([
+        entry.row ? entry.row : bmFetchSebu(k), soft(bmFetchNaeList(k)), soft(bmFetchGonggo(k, false)), soft(bmFetchEval(k))]);
     }else{
-      [row, gonggo] = await Promise.all([entry.row ? entry.row : bmFetchNae(k), soft(bmFetchGonggo(k, true))]);
+      [row, gonggo, evals] = await Promise.all([entry.row ? entry.row : bmFetchNae(k), soft(bmFetchGonggo(k, true)), soft(bmFetchEval(k))]);
     }
     if(my !== BM.seq) return;
-    entry.data = {row: row || Object.assign({}, entry.src), missing: !row, naeList, gonggo};
+    entry.data = {row: row || Object.assign({}, entry.src), missing: !row, naeList, gonggo, evals};
     paint();
   }catch(e){
     if(my !== BM.seq) return;
