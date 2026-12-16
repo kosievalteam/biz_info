@@ -728,8 +728,10 @@ function chugyeongHtml(r){
 //  평가등급 — 행 자신의 값이 없으면 같은 소관·세부사업명의 다른 연도 결과("평가등급_연계")를
 //  'OOOO년 자료' 꼬리표와 함께 보여 줍니다(supabase/eval_fill.sql). 내보내기에도 연도를 적습니다.
 function evalPick(r){
-  if(r["평가등급"]) return {g: r["평가등급"], y: null};
-  if(r["평가등급_연계"]) return {g: r["평가등급_연계"], y: r["평가자료연도"]};
+  //  보고서 키는 평가등급_연계와 같은 연도의 것입니다. 자기 값이 있는 행은 자기 연도 평가가 곧 연계 값입니다.
+  const doc = r["평가보고서키"] ? {k: r["평가보고서키"], n: r["평가보고서"]} : null;
+  if(r["평가등급"]) return {g: r["평가등급"], y: null, doc: String(r["평가자료연도"]) === String(r.year) ? doc : null};
+  if(r["평가등급_연계"]) return {g: r["평가등급_연계"], y: r["평가자료연도"], doc};
   return null;
 }
 function evalCell(r){
@@ -737,7 +739,8 @@ function evalCell(r){
   if(!e) return "<td></td>";
   return "<td>" + bmGrade(e.g) + (e.y && String(e.y) !== String(r.year)
     ? " <span class='tag est' style='font-size:10.5px;padding:1px 6px' title='이 연도에는 성과평가 결과가 없어 같은 소관·세부사업명의 " +
-      esc(e.y) + "년 자료 결과를 보여 줍니다'>" + esc(e.y) + "년 자료</span>" : "") + "</td>";
+      esc(e.y) + "년 자료 결과를 보여 줍니다'>" + esc(e.y) + "년 자료</span>" : "") +
+    (e.doc ? fileIcon(e.doc.k, e.doc.n, "평가 보고서 내려받기") : "") + "</td>";
 }
 function evalVal(r){
   const e = evalPick(r);
@@ -1372,11 +1375,14 @@ async function bmFetchNae(k){
 async function bmFetchEval(k){
   if(k.gubun !== "중앙부처") return [];
   const res = await rpc("naeyeok_search", Object.assign(bmArgs(k, k.sebu, {p_sort: "year", p_desc: true}), {p_years: null}));
+  //  각 행에 붙는 '가장 가까운 연도의 평가'(평가등급_연계 …, supabase/eval_report.sql)를 모읍니다.
+  //  평가가 있는 연도의 행은 자기 연도 평가를 가리키므로 모든 평가 연도가 빠짐없이 모입니다.
   const seen = {};
   ((res && res.rows) || []).forEach(r => {
-    if(r["소관"] !== k.somewon || r["세부사업명"] !== k.sebu || !bmHas(r["평가등급"])) return;
-    const key = r.year + "|" + r["평가등급"] + "|" + (r["성과평가"] || "");
-    if(!seen[key]) seen[key] = {year: r.year, grade: r["평가등급"], report: r["성과평가"] || ""};
+    if(r["소관"] !== k.somewon || r["세부사업명"] !== k.sebu || !bmHas(r["평가등급_연계"])) return;
+    const key = r["평가자료연도"] + "|" + r["평가등급_연계"] + "|" + (r["평가보고서"] || "");
+    if(!seen[key]) seen[key] = {year: r["평가자료연도"], grade: r["평가등급_연계"],
+                                report: r["평가보고서"] || "", docKey: r["평가보고서키"] || ""};
   });
   return Object.values(seen).sort((a, b) => b.year - a.year);
 }
@@ -1548,7 +1554,8 @@ function bmEvalSec(d, r, title){
     const file = parts.pop(), area = parts.join("/");
     return "<tr" + (String(e.year) === String(r.year) ? " class='bm-eval-now'" : "") + ">" +
       "<td>" + esc(e.year) + "년 자료</td><td>" + bmGrade(e.grade) + "</td>" +
-      "<td class='sub'>" + esc(area) + "</td><td class='sub'>" + esc(file) + "</td></tr>";
+      "<td class='sub'>" + esc(area) + "</td><td class='sub'>" + esc(file) +
+      (e.docKey ? fileIcon(e.docKey, e.report, "평가 보고서 내려받기") : "") + "</td></tr>";
   }).join("");
   const other = list.some(e => String(e.year) !== String(r.year));
   return bmSec(title,
