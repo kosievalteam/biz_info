@@ -288,6 +288,73 @@
   .pager .now{font-size:12px;color:var(--muted);font-weight:700;padding:0 8px}
   .foot{color:var(--muted);font-size:11.5px;margin-top:20px;line-height:1.7}
   .loading{opacity:.5}
+
+  /* ---- 사업 상세 팝업 (세부사업명·내역사업명을 누르면 뜹니다) ---- */
+  a.bizlink{color:var(--ink);text-decoration:none;border-bottom:1px dashed #9fb7bb;cursor:pointer}
+  a.bizlink:hover{color:var(--teal-d);border-bottom:1px solid var(--teal)}
+  tbody td.name a.doc.lofin{margin-left:6px;border-bottom:none}
+  .bm-back{position:fixed;inset:0;z-index:60;background:rgba(15,23,42,.42);
+    display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto}
+  .bm-back[hidden]{display:none}
+  .bm{background:#fff;border-radius:14px;width:min(980px,100%);box-shadow:0 18px 50px rgba(15,23,42,.28);
+    border-top:5px solid var(--teal);margin-bottom:4vh}
+  .bm.local{border-top-color:var(--green)}
+  .bm-head{padding:18px 22px 14px;border-bottom:1px solid var(--line);position:relative}
+  .bm-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px;padding-right:150px}
+  .bm-kind{font-size:11.5px;font-weight:800;color:#fff;background:var(--teal);border-radius:6px;padding:2px 8px}
+  .bm.local .bm-kind{background:var(--green)}
+  .bm-title{margin:0;font-size:20px;font-weight:800;line-height:1.35;color:var(--ink);word-break:keep-all}
+  .bm-parent{margin-top:6px;font-size:12.5px;color:var(--muted);font-weight:700}
+  .bm-links{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px}
+  .bm-links a{font-size:12px;font-weight:700;color:var(--teal-d);text-decoration:none;
+    border:1px solid #bfdada;background:#f3f9f9;border-radius:8px;padding:5px 10px;cursor:pointer}
+  .bm-links a:hover{border-color:var(--teal);background:#e6f2f2}
+  .bm-tools{position:absolute;right:16px;top:14px;display:flex;gap:6px}
+  .bm-tools button{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:8px;
+    padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer}
+  .bm-tools button:hover{border-color:var(--teal);color:var(--teal-d)}
+  .bm-tools button.x{font-size:15px;line-height:1;padding:4px 9px}
+  .bm-body{padding:16px 22px 22px}
+  .bm-kpis{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+  .bm-kpi{flex:1 1 130px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;background:#fbfcfd}
+  .bm-kpi .l{font-size:11px;color:var(--muted);font-weight:700}
+  .bm-kpi .v{font-size:16px;font-weight:800;color:var(--navy);font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bm-kpi .v small{font-size:11px;color:var(--muted);font-weight:600}
+  .bm-kpi.main{background:var(--soft);border-color:#bfdada}
+  .bm-sec{margin-top:16px}
+  .bm-sec:first-child{margin-top:0}
+  .bm-sec h3{margin:0 0 8px;font-size:13.5px;font-weight:800;color:var(--teal-d);
+    display:flex;align-items:center;gap:8px}
+  .bm-sec h3::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--teal)}
+  .bm.local .bm-sec h3::before{background:var(--green)}
+  .bm-sec h3 .n{font-size:11.5px;color:var(--muted);font-weight:700}
+  .bm-dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .bm-dl .it{display:grid;grid-template-columns:118px 1fr;border-bottom:1px solid var(--line);min-width:0}
+  .bm-dl .it.wide{grid-column:1/-1}
+  .bm-dl .k{background:var(--dim-bg);color:var(--muted);font-size:12px;font-weight:700;padding:8px 10px}
+  .bm-dl .v{font-size:13px;padding:8px 12px;line-height:1.6;word-break:break-word;min-width:0}
+  .bm-dl .v.num{font-weight:700;font-variant-numeric:tabular-nums}
+  .bm-dl .v .cl + .cl,.bm-dl .v .gl + .gl{margin-top:2px}
+  .bm-dl .v .cl.ci{padding-left:22px;text-indent:-11px}
+  .bm-dl .v .gl{padding-left:11px;text-indent:-11px}
+  .bm-dl .v .gl.gs{padding-left:22px;text-indent:-9px;color:var(--muted)}
+  @media(max-width:700px){.bm-dl{grid-template-columns:1fr}.bm-dl .it{grid-template-columns:96px 1fr}}
+  .bm-list{border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:380px}
+  .bm-list table{font-size:12.5px}
+  .bm-list thead th{cursor:default;padding:7px 10px}
+  .bm-list tbody td{padding:7px 10px;font-size:12.5px}
+  .bm-list .tag{white-space:nowrap}
+  .bm-note{font-size:12px;color:var(--muted);padding:10px 2px}
+  .bm-foot{font-size:11.5px;color:var(--muted);margin-top:16px;line-height:1.6}
+  body.bm-open{overflow:hidden}
+  @media print{
+    body.bm-open > *:not(#bizModal){display:none !important}
+    body.bm-open::after{display:none}
+    body.bm-open .bm-back{position:static;background:none;padding:0;overflow:visible}
+    body.bm-open .bm{box-shadow:none;width:100%}
+    body.bm-open .bm-tools{display:none}
+    body.bm-open .bm-list{max-height:none;overflow:visible}
+  }
 </style>
 </head>
 <body>
@@ -433,6 +500,7 @@
         · 본 자료의 사업정보는 <b>중소기업 지원사업 현황조사</b> 결과를 토대로 합니다.<br>
         · 사업별 상세정보 및 예산서는 중앙부처는 <b>열린재정</b>의 재정사업별 상세설명자료,
         지자체는 <b>지방재정365</b>의 지자체별 예산서 및 세부사업별 세출현황을 토대로 합니다.<br>
+        · <b>세부사업명·내역사업명</b>을 누르면 그 사업의 모든 항목(개요·목적·예산·내역사업·연계 공고)을 한 화면에 모아 보여 주는 창이 뜹니다.<br>
         · 예산 단위는 <b>백만원</b>이며, 빈칸은 자료가 없다는 뜻입니다(0이 아닙니다).<br>
         · <b>📄</b>를 누르면 원문 파일을 바로 받습니다(2023~2027년) — 세부사업과 전부처 재정사업 탭은 <b>예산서</b>,
         공고정보 탭은 <b>공고문</b>입니다. 전부처 재정사업 탭의 2027년 예산서는 <b>정부안</b> 기준입니다.
@@ -442,6 +510,11 @@
       </div>
     </div>
   </div>
+</div>
+
+<!-- ---------------- 사업 상세 팝업 ---------------- -->
+<div class="bm-back" id="bizModal" hidden>
+  <div class="bm" id="bizModalBox" role="dialog" aria-modal="true" aria-labelledby="bmTitle"></div>
 </div>
 
 <script src="config.js"></script>
@@ -602,17 +675,25 @@ const LOFIN_URL = v => {
     : "";
 };
 
-//  세부사업명 칸 - 지자체는 지방재정365 로 연결(🔗), 중앙부처는 예산서 내려받기(📄).
+//  지방재정365 🔗 (지자체 세부사업). 이름은 상세 팝업을 열고, 바깥 연결은 이 아이콘이 맡습니다.
+function lofinIcon(r){
+  const u = r.gubun === "지자체" ? LOFIN_URL(r["지방재정365"]) : "";
+  return u ? "<a class='doc lofin' href=\"" + esc(u) + "\" target=\"_blank\" rel=\"noopener\""
+    + " title=\"지방재정365에서 세부사업 프로필 보기 (인터넷 필요)\">🔗</a>" : "";
+}
+
+//  사업명 → 상세 팝업 링크. i 는 지금 쪽(LAST.rows)의 행 번호, kind 는 "sebu"(세부사업)·"nae"(내역사업).
+function bizLink(text, i, kind){
+  const tip = kind === "nae" ? "내역사업 상세정보 보기" : "세부사업 상세정보 보기";
+  return "<a class='bizlink' href='#' title='" + tip + "' onclick=\"openBizFromRow(event," + i + ",'" + kind + "')\">"
+    + esc(text) + "</a>";
+}
+
+//  세부사업명 칸 - 이름을 누르면 상세 팝업. 지자체는 지방재정365 로 연결(🔗), 중앙부처는 예산서 내려받기(📄).
 //  세부사업 탭과 내역사업 탭이 같이 씁니다.
-function sebuNameCell(r){
-  const nm = esc(r["세부사업명"]);
-  if(r.gubun === "지자체"){
-    const u = LOFIN_URL(r["지방재정365"]);
-    return "<td class='name'>" + (u
-      ? "<a class='doc' href=\"" + esc(u) + "\" target=\"_blank\" rel=\"noopener\""
-        + " title=\"지방재정365에서 세부사업 프로필 보기 (인터넷 필요)\">🔗 " + nm + "</a>"
-      : nm) + "</td>";
-  }
+function sebuNameCell(r, i){
+  const nm = bizLink(r["세부사업명"], i, "sebu");
+  if(r.gubun === "지자체") return "<td class='name'>" + nm + lofinIcon(r) + "</td>";
   return "<td class='name'>" + nm + docIcon(r) + "</td>";
 }
 
@@ -638,7 +719,8 @@ function linesCell(v){ return String(v || "").split("\n").map(esc).join("<br>");
 //  오프라인판 calcCell 과 같은 규칙.
 const CALC_SPLIT = /(?:\s+|(?<=[%)원]))-\s+(?![→\d])|(?<=\S)-\s+(?=\()/;   // '요구- (산출)' 도 나눔
 const CALC_HEAD  = /^-\s+(?![→\d])/;                 // 줄 머리의 항목 표시 '- '
-function calcCell(v){
+function calcCell(v){ return "<td class='sub calc'>" + calcHtml(v) + "</td>"; }
+function calcHtml(v){
   const out = [];
   String(v || "").split("\n").map(s => s.trim()).filter(Boolean).forEach(line => {
     const head = CALC_HEAD.test(line);
@@ -648,12 +730,13 @@ function calcCell(v){
       out.push("<div class='" + (sub ? "cl ci" : "cl") + "'>" + (sub ? "- " : "") + esc(p) + "</div>");
     });
   });
-  return "<td class='sub calc'>" + out.join("") + "</td>";
+  return out.join("");
 }
-function ggContCell(v){
+function ggContCell(v){ return "<td class='sub ggc'>" + ggContHtml(v) + "</td>"; }
+function ggContHtml(v){
   const ls = String(v || "").split("\n").map(s => s.trim()).filter(Boolean);
-  return "<td class='sub ggc'>" + ls.map(l => l.replace(/^-\s*/, "").split(/\s+-\s*/).map(s => s.trim()).filter(Boolean)
-    .map((p, i) => "<div class='" + (i ? "gl gs" : "gl") + "'>" + (i ? "· " : "- ") + esc(p) + "</div>").join("")).join("") + "</td>";
+  return ls.map(l => l.replace(/^-\s*/, "").split(/\s+-\s*/).map(s => s.trim()).filter(Boolean)
+    .map((p, i) => "<div class='" + (i ? "gl gs" : "gl") + "'>" + (i ? "· " : "- ") + esc(p) + "</div>").join("")).join("");
 }
 //  공고 원문 링크 — 기업마당 공고(PBLN_…)는 기업마당, IRIS 공고(IRIS_<ancmId>, 2026-12-02 추가)는 IRIS 상세 화면.
 const GONGGO_URL = id => !id ? ""
@@ -714,7 +797,8 @@ const COLS = {
     {key:"내역분야", label:"분야(내역)", opt:true, inline:true, cell:r=>"<td>"+tagCell(r["내역분야"])+"</td>"},
     {key:"세부사업명", label:"세부사업명", cls:"name",
      cell:sebuNameCell},
-    {key:"내역사업명", label:"내역사업명", cls:"name"},
+    {key:"내역사업명", label:"내역사업명", cls:"name",
+     cell:(r,i)=>"<td class='name'>"+bizLink(r["내역사업명"], i, "nae")+"</td>"},
     {key:"세부목적", label:"사업목적·내용", opt:true, nosort:true, cls:"sub",
      cell:r=>{
        const v = (r["내역목적"] && r["내역목적"].trim()) || [r["세부목적"], r["세부내용"]].filter(Boolean).join(" ");
@@ -746,8 +830,9 @@ const COLS = {
     {key:"세부분야", label:"분야(세부)", opt:true, inline:true, cell:r=>"<td>"+tagCell(r["세부분야"])+"</td>"},
     {key:"내역분야", label:"분야(내역)", opt:true, inline:true, cell:r=>"<td>"+tagCell(r["내역분야"])+"</td>"},
     {key:"세부사업명", label:"세부사업명", cls:"name",
-     cell:r=>"<td class='name'>"+(r["세부사업명"]?esc(r["세부사업명"]):"<span class='tag'>사업 미연결</span>")+"</td>"},
-    {key:"내역사업명", label:"내역사업명", cls:"name"},
+     cell:(r,i)=>"<td class='name'>"+(r["세부사업명"]?bizLink(r["세부사업명"], i, "sebu"):"<span class='tag'>사업 미연결</span>")+"</td>"},
+    {key:"내역사업명", label:"내역사업명", cls:"name",
+     cell:(r,i)=>"<td class='name'>"+(r["내역사업명"]&&r["세부사업명"]?bizLink(r["내역사업명"], i, "nae"):esc(r["내역사업명"]))+"</td>"},
     {key:"공고명", label:"공고명", cls:"name", cell:gonggoNameCell},
     //  공고를 어디서 가져왔는지(2026-12-02): 기업마당 · IRIS(범부처 R&D 공고).
     //  2020~2025 일괄 자료(공고ID 'ARC_…')도 출처는 기업마당이라 따로 표시하지 않습니다.
@@ -1174,7 +1259,7 @@ function renderRows(){
   const cols = curCols();
   const rows = LAST.rows || [];
   const tb = $("#tbody");
-  tb.innerHTML = rows.map(r => "<tr>" + cols.map(c => c.cell ? c.cell(r)
+  tb.innerHTML = rows.map((r, i) => "<tr>" + cols.map(c => c.cell ? c.cell(r, i)
       : "<td class='" + (c.num ? "num" : (c.cls || "")) + "'>" +
         (c.num ? numFmt(r[c.key]) : esc(c.val ? c.val(r) : r[c.key])) + "</td>").join("") + "</tr>").join("");
   $("#empty").style.display = rows.length ? "none" : "block";
@@ -1204,6 +1289,289 @@ function renderPager(){
   mk("마지막 »", last, state.page>=last);
 }
 function renderAll(){ buildKpis(); renderRows(); renderPager(); }
+
+// ===================== 사업 상세 팝업 =====================
+//  세부사업명·내역사업명을 누르면 그 사업에 들어 있는 항목을 한 화면에 모아 보여 줍니다.
+//  · 세부사업 = biz_sebu 한 줄 + 그 아래 내역사업 목록 + 연계 공고 목록
+//  · 내역사업 = biz 한 줄(내역 항목 + 상위 세부사업 항목) + 연계 공고 목록
+//  서버 함수는 새로 만들지 않고 탭별 검색 함수(sebu_search·naeyeok_search·gonggo_search)를
+//  이름으로 불러 **이름이 똑같은 줄만** 화면에서 고릅니다. 사업은 (연도·구분·소관·세부사업명)으로 갈립니다
+//  — biz_sebu 뷰의 GROUP BY 와 같습니다.
+//  비어 있는 항목은 그리지 않습니다(빈칸 = 자료 없음, 표와 같은 뜻).
+const BM = {stack: [], seq: 0};
+const BM_LIMIT = 500;
+
+function bmKeyOf(r){
+  return {year: r.year, gubun: r.gubun || null, somewon: r["소관"], sebu: r["세부사업명"],
+          nae: r["내역사업명"] || null, id: r.id || null};
+}
+function bmSameSebu(a, k){
+  return String(a.year) === String(k.year) && a["소관"] === k.somewon && a["세부사업명"] === k.sebu
+      && (!k.gubun || !a.gubun || a.gubun === k.gubun);
+}
+function bmArgs(k, q, extra){
+  return Object.assign({
+    p_years: [Number(k.year)], p_gubun: k.gubun, p_somewon: k.somewon ? [k.somewon] : null,
+    p_q: q, p_f_name: true, p_limit: BM_LIMIT, p_offset: 0,
+  }, extra || {});
+}
+async function bmFetchSebu(k){
+  const res = await rpc("sebu_search", bmArgs(k, k.sebu, {p_sort: "세부사업명", p_desc: false}));
+  return ((res && res.rows) || []).find(r => bmSameSebu(r, k)) || null;
+}
+async function bmFetchNaeList(k){
+  const res = await rpc("naeyeok_search", bmArgs(k, k.sebu, {p_sort: "내역예산", p_desc: true}));
+  return ((res && res.rows) || []).filter(r => bmSameSebu(r, k));
+}
+async function bmFetchNae(k){
+  const res = await rpc("naeyeok_search", bmArgs(k, k.sebu + " " + k.nae, {p_sort: "내역예산", p_desc: true}));
+  const rows = ((res && res.rows) || []).filter(r => bmSameSebu(r, k) && r["내역사업명"] === k.nae);
+  return (k.id && rows.find(r => r.id === k.id)) || rows[0] || null;
+}
+async function bmFetchGonggo(k, byNae){
+  const res = await rpc("gonggo_search", bmArgs(k, k.sebu, {p_sort: "공고일", p_desc: true, p_unlinked: false}));
+  return ((res && res.rows) || []).filter(r => bmSameSebu(r, k) && (!byNae || r["내역사업명"] === k.nae));
+}
+
+//  표의 한 줄에서 엽니다. 그 탭의 줄이 곧 그 사업의 전체 자료이면(세부 탭의 세부사업, 내역 탭의 내역사업)
+//  다시 받지 않고 그대로 씁니다.
+function openBizFromRow(ev, i, kind){
+  ev.preventDefault();
+  const r = (LAST.rows || [])[i];
+  if(!r) return;
+  const whole = (kind === "sebu" && state.mode === "세부") || (kind === "nae" && state.mode === "내역");
+  BM.stack = [];
+  bmShow({kind, key: bmKeyOf(r), row: whole ? r : null, src: r});
+}
+function bmShow(entry){ BM.stack.push(entry); bmRender(entry); }
+function bmBack(){ if(BM.stack.length > 1){ BM.stack.pop(); bmRender(BM.stack[BM.stack.length-1]); } }
+function bmClose(){
+  BM.seq++; BM.stack = [];
+  $("#bizModal").setAttribute("hidden", "");
+  document.body.classList.remove("bm-open");
+}
+function bmOpenNae(idx){
+  const cur = BM.stack[BM.stack.length-1];
+  const r = cur && cur.data && cur.data.naeList[idx];
+  if(r) bmShow({kind: "nae", key: bmKeyOf(r), row: r, src: r});
+}
+function bmOpenParent(){
+  const cur = BM.stack[BM.stack.length-1];
+  if(!cur) return;
+  //  세부사업 화면에서 내역으로 들어온 경우라면 새로 받지 말고 돌아갑니다.
+  const prev = BM.stack[BM.stack.length-2];
+  if(prev && prev.kind === "sebu" && bmSameSebu({year: prev.key.year, gubun: prev.key.gubun, "소관": prev.key.somewon, "세부사업명": prev.key.sebu}, cur.key)){
+    bmBack(); return;
+  }
+  const k = Object.assign({}, cur.key, {nae: null, id: null});
+  bmShow({kind: "sebu", key: k, row: null, src: (cur.data && cur.data.row) || cur.src});
+}
+$("#bizModal").addEventListener("click", e => { if(e.target.id === "bizModal") bmClose(); });
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape" && !$("#bizModal").hasAttribute("hidden")) bmClose();
+});
+
+// ---- 그리기 도구 ----
+const bmHas = v => v != null && String(v).trim() !== "";
+const bmTxt = v => bmHas(v) ? linesCell(String(v).trim()) : "";
+const bmNum = (v, unit) => bmHas(v) && !isNaN(Number(v))
+  ? numFmt(v) + (unit ? " <small style='color:var(--muted);font-weight:600'>" + unit + "</small>" : "") : bmTxt(v);
+//  항목 목록 → 2단 표. wide 항목 앞에서 한 칸이 비면 바로 앞 항목을 넓혀 빈 칸이 남지 않게 합니다.
+function bmDl(items){
+  const its = items.filter(x => x && x.h);
+  if(!its.length) return "";
+  let col = 0;
+  its.forEach((x, j) => {
+    if(x.wide){ if(col === 1) its[j-1].wide = true; col = 0; }
+    else col = 1 - col;
+  });
+  if(col === 1) its[its.length-1].wide = true;
+  return "<div class='bm-dl'>" + its.map(x =>
+    "<div class='it" + (x.wide ? " wide" : "") + "'><div class='k'>" + esc(x.l) + "</div><div class='v" +
+    (x.num ? " num" : "") + "'>" + x.h + "</div></div>").join("") + "</div>";
+}
+const bmI  = (l, v, wide) => ({l, h: bmTxt(v), wide});
+const bmIN = (l, v, unit) => ({l, h: bmNum(v, unit), num: true});
+function bmSec(title, inner, n){
+  return inner ? "<div class='bm-sec'><h3>" + esc(title) + (n != null ? " <span class='n'>" + n.toLocaleString("ko-KR") + "건</span>" : "") +
+    "</h3>" + inner + "</div>" : "";
+}
+function bmKpis(list){
+  const s = list.filter(x => bmHas(x[1]) && !isNaN(Number(x[1]))).map(x =>
+    "<div class='bm-kpi" + (x[2] ? " main" : "") + "'><div class='l'>" + esc(x[0]) + "</div><div class='v'>" +
+    numFmt(x[1]) + " <small>백만원</small></div></div>").join("");
+  return s ? "<div class='bm-kpis'>" + s + "</div>" : "";
+}
+function bmDocBtn(r){
+  if(r.gubun !== "중앙부처" || STORAGE_YEARS.indexOf(String(r.year)) === -1 || !r["예산서키"] || !r["예산서"]) return "";
+  const base = String(r["예산서"]).split("/").pop();
+  return "<a href='#' title=\"" + esc(base) + "\" data-k=\"" + esc(r["예산서키"]) + "\" data-f=\"" + esc(base) + "\"" +
+         " onclick=\"onDocClick(event,this.dataset.k,this.dataset.f)\">📄 예산서 내려받기</a>";
+}
+function bmLofinBtn(r){
+  const u = r.gubun === "지자체" ? LOFIN_URL(r["지방재정365"]) : "";
+  return u ? "<a href=\"" + esc(u) + "\" target=\"_blank\" rel=\"noopener\">🔗 지방재정365 세부사업 프로필</a>" : "";
+}
+
+function bmHead(entry, r){
+  const k = entry.key, isNae = entry.kind === "nae";
+  const tags = [
+    "<span class='bm-kind'>" + (isNae ? "내역사업" : "세부사업") + "</span>",
+    tagCell(String(k.year)), tagCell(k.gubun, k.gubun === "지자체" ? "g" : ""), tagCell(k.somewon),
+    isNae ? tagCell(r["내역분야"]) : tagCell(r["세부분야"]),
+  ].filter(Boolean).join(" ");
+  const links = [bmDocBtn(r), bmLofinBtn(r)].filter(Boolean).join("");
+  return "<div class='bm-head'>" +
+    "<div class='bm-tools'>" +
+      (BM.stack.length > 1 ? "<button type='button' onclick='bmBack()'>← 이전</button>" : "") +
+      "<button type='button' onclick='window.print()' title='이 사업 정보를 인쇄하거나 PDF로 저장합니다'>🖨 인쇄</button>" +
+      "<button type='button' class='x' onclick='bmClose()' title='닫기 (Esc)'>✕</button>" +
+    "</div>" +
+    "<div class='bm-tags'>" + tags + "</div>" +
+    "<h2 class='bm-title' id='bmTitle'>" + esc(isNae ? k.nae : k.sebu) + "</h2>" +
+    (isNae ? "<div class='bm-parent'>세부사업 · <a class='bizlink' href='#' onclick='event.preventDefault();bmOpenParent()'" +
+             " title='세부사업 상세정보 보기'>" + esc(k.sebu) + "</a></div>" : "") +
+    (links ? "<div class='bm-links'>" + links + "</div>" : "") +
+  "</div>";
+}
+
+//  세부사업 항목(세부 탭 열과 같은 이름). 내역 화면의 '상위 세부사업' 칸에서도 씁니다.
+function bmSebuItems(r){
+  const local = r.gubun === "지자체";
+  return [
+    bmI("소관", r["소관"]), bmI("회계", r["회계명"]),
+    bmI("기능", r["기능"]), bmI("분야(세부)", r["세부분야"]),
+    bmI("정책사업", r["프로그램"]), bmI("단위사업", r["단위사업"]),
+    bmI("사업기간", r["세부기간"]), bmI("지원형태", r["세부지원"]),
+    bmI("사업시행주체", r["세부추진기관"]),
+    local ? null : bmIN("지원규모", r["지원규모"], "백만원"),
+    local ? null : bmI("평가등급", r["평가등급"]),
+    bmI("추진근거", r["근거법령"], true),
+  ];
+}
+function bmSebuText(r){
+  return [bmI("사업목적", r["세부목적"], true), bmI("사업내용", r["세부내용"], true),
+          bmI("지원조건", r["수혜대상"], true), bmI("비고", r["비고"], true)];
+}
+
+function bmNaeTable(list, local){
+  if(!list.length) return "";
+  const th = ["내역사업명", "분야(내역)"].concat(local ? ["통계목", "국비", "지방비"] : []).concat(["예산(백만원)"]);
+  return "<div class='bm-list'><table><thead><tr>" + th.map((h, j) => "<th" + (j >= 2 && (!local || j >= 3) ? " class='num'" : "") + ">" + h + "</th>").join("") +
+    "</tr></thead><tbody>" + list.map((n, j) => "<tr>" +
+      "<td class='name'><a class='bizlink' href='#' onclick='event.preventDefault();bmOpenNae(" + j + ")' title='내역사업 상세정보 보기'>" + esc(n["내역사업명"]) + "</a></td>" +
+      "<td>" + tagCell(n["내역분야"]) + "</td>" +
+      (local ? "<td class='sub'>" + esc(n["통계목"]) + "</td><td class='num'>" + numFmt(n["국비"]) + "</td><td class='num'>" + numFmt(n["지방비"]) + "</td>" : "") +
+      "<td class='num'>" + numFmt(n["내역예산"]) + "</td></tr>").join("") +
+    "</tbody></table></div>";
+}
+function bmGonggoTable(list, withNae){
+  if(!list.length) return "";
+  const th = ["공고명"].concat(withNae ? ["내역사업명"] : []).concat(["공고 출처", "공고일", "신청기간", "수행기관", "공고문"]);
+  return "<div class='bm-list'><table><thead><tr>" + th.map(h => "<th>" + h + "</th>").join("") + "</tr></thead><tbody>" +
+    list.map(g => "<tr>" + gonggoNameCell(g) +
+      (withNae ? "<td class='sub'>" + esc(g["내역사업명"]) + "</td>" : "") +
+      "<td class='sub'>" + (g["공고출처"] ? tagCell(g["공고출처"], /IRIS/.test(g["공고출처"]) ? "g" : "") : "") + "</td>" +
+      "<td>" + esc(g["공고일"]) + "</td><td class='sub'>" + esc(g["신청기간"]) + "</td>" +
+      "<td class='sub'>" + esc(g["수행기관"]) + "</td>" +
+      "<td class='file'>" + gonggoDocIcon(g).trim() + "</td></tr>").join("") +
+    "</tbody></table></div>";
+}
+function bmListSec(title, list, table){
+  if(list === null) return bmSec(title, "<div class='bm-note'>목록을 받지 못했습니다.</div>");
+  return bmSec(title, list.length ? table : "<div class='bm-note'>연결된 항목이 없습니다.</div>", list.length);
+}
+
+function bmSebuBody(d){
+  const r = d.row, local = r.gubun === "지자체";
+  const kp = bmKpis([
+    ["예산", r["세부예산"], true],
+    ...(local ? [["국비", r["국비합"]], ["지방비", r["지방비합"]]]
+              : [["전년 본예산", r["전년본예산"]], ["전년 추경", r["전년추경"]], ["전전년 결산", r["전전년결산"]], ["예산 증감액", r["예산증감액"]]]),
+  ]);
+  return kp +
+    bmSec("사업 개요", bmDl(bmSebuItems(r))) +
+    bmSec("사업 내용", bmDl(bmSebuText(r))) +
+    bmListSec("내역사업", d.naeList, bmNaeTable(d.naeList || [], local)) +
+    bmListSec("연계 공고", d.gonggo, bmGonggoTable(d.gonggo || [], true));
+}
+
+function bmNaeBody(d){
+  const r = d.row, local = r.gubun === "지자체";
+  const ownMok = bmHas(r["내역목적"]);
+  const kp = bmKpis([
+    ["내역사업 예산", r["내역예산"], true],
+    ...(local ? [["국비", r["국비"]], ["지방비", r["지방비"]]] : []),
+    ["세부사업 예산", r["세부예산"]],
+  ]);
+  const naeInfo = bmDl([
+    bmI("분야(내역)", r["내역분야"]), bmI("통계목", r["통계목"]),
+    bmI("지원분야(대분류)", r["지원분야대분류"]), bmI("분야(중분류)", r["지원분야중분류"]),
+    bmI("지원대상", r["지원분야소분류"]), bmI("지원산업", r["지원산업"]),
+    bmI("지원형태", r["내역지원"]), bmI("사업기간", r["내역기간"]),
+    bmI("사업시행주체", r["내역추진기관"]),
+    local ? null : bmI("평가등급", r["평가등급"]),
+  ]);
+  const naeText = bmDl([
+    ownMok ? bmI("사업목적·내용", r["내역목적"], true) : null,
+    bmI("사업수혜대상", r["수혜대상"], true),
+    {l: "지원내용(공고)", h: ggContHtml(r["공고지원내용"]), wide: true},
+    {l: "지원대상(공고)", h: ggContHtml(r["공고지원대상"]), wide: true},
+    bmI("비고", r["내역비고"], true),
+  ]);
+  const calc = local ? "" : bmDl([{l: "예산 산출근거", h: calcHtml(r["내역산출근거"]), wide: true}]);
+  const parent = bmDl(
+    [{l: "세부사업명", h: "<a class='bizlink' href='#' onclick='event.preventDefault();bmOpenParent()'>" + esc(r["세부사업명"]) + "</a>"},
+     bmIN("세부사업 예산", r["세부예산"], "백만원")]
+    .concat(bmSebuItems(r))
+    //  수혜대상은 세부·내역이 같은 열이라 위 '사업 내용'에만 둡니다.
+    .concat([bmI("사업목적·내용", [r["세부목적"], r["세부내용"]].filter(bmHas).join("\n"), true),
+             bmI("비고", r["비고"], true)]));
+  return kp +
+    bmSec("내역사업 정보", naeInfo) +
+    bmSec("사업 내용", naeText) +
+    bmSec("예산", calc) +
+    bmSec("상위 세부사업", parent) +
+    bmListSec("연계 공고", d.gonggo, bmGonggoTable(d.gonggo || [], false));
+}
+
+async function bmRender(entry){
+  const my = ++BM.seq;
+  const box = $("#bizModalBox");
+  const k = entry.key;
+  $("#bizModal").removeAttribute("hidden");
+  document.body.classList.add("bm-open");
+  box.className = "bm" + (k.gubun === "지자체" ? " local" : "");
+  const paint = () => {
+    const d = entry.data;
+    const r = (d && d.row) || entry.row || entry.src || {};
+    box.innerHTML = bmHead(entry, r) + "<div class='bm-body'>" +
+      (!d ? "<div class='bm-note'>불러오는 중…</div>"
+          : (d.missing ? "<div class='bm-note'>이 사업의 전체 정보를 찾지 못해 표에 있던 항목만 보여 줍니다.</div>" : "") +
+            (entry.kind === "sebu" ? bmSebuBody(d) : bmNaeBody(d))) +
+      "<div class='bm-foot'>예산 단위는 백만원이며, 자료가 없는 항목은 보여 주지 않습니다.</div>" +
+      "</div>";
+  };
+  paint();
+  box.parentElement.scrollTop = 0;
+  if(entry.data) return;                       // ← 이전으로 돌아온 화면은 다시 받지 않습니다
+  try{
+    const soft = p => p.catch(() => null);     // 목록 하나가 실패해도 본문은 보여 줍니다
+    let row, naeList = [], gonggo;
+    if(entry.kind === "sebu"){
+      [row, naeList, gonggo] = await Promise.all([
+        entry.row ? entry.row : bmFetchSebu(k), soft(bmFetchNaeList(k)), soft(bmFetchGonggo(k, false))]);
+    }else{
+      [row, gonggo] = await Promise.all([entry.row ? entry.row : bmFetchNae(k), soft(bmFetchGonggo(k, true))]);
+    }
+    if(my !== BM.seq) return;
+    entry.data = {row: row || Object.assign({}, entry.src), missing: !row, naeList, gonggo};
+    paint();
+  }catch(e){
+    if(my !== BM.seq) return;
+    box.querySelector(".bm-body").innerHTML = "<div class='bm-note'>사업 정보를 받지 못했습니다 — " + esc(e.message) + "</div>";
+  }
+}
 
 // ===================== 탭 전환 =====================
 async function setMode(mode, resetFilters){
