@@ -568,6 +568,13 @@
               <div class="picker fold" id="sectorPick" hidden></div>
             </div>
           </div>
+          <div class="f col3" id="stageBoxWrap" style="display:none">
+            <label title="2027년은 정부안과 국회확정이 함께 있습니다. 둘 다 고르면 같은 사업이 두 번 잡힙니다.">예산 단계</label>
+            <div class="pickwrap">
+              <button type="button" class="pickbtn" id="stageBtn" aria-expanded="false"><span class="val">전체</span><span class="car">▼</span></button>
+              <div class="picker fold" id="stagePick" hidden></div>
+            </div>
+          </div>
           <div class="f col3" id="naeSectorBoxWrap">
             <label>내역분야</label>
             <div class="pickwrap">
@@ -642,7 +649,8 @@
         · 지자체 세부사업의 <b>당해년도 추경</b>은 시도 추경 세출예산사업명세서에서 찾은 값입니다. 명세서에는 예산이 바뀐 사업만 실리므로, 빈칸은 추경 변동이 없었거나 명세서에서 찾지 못한 사업입니다. 옆 꼬리표의 '2차 · 10.12 의결'은 그 사업이 마지막으로 바뀐 차수(2차 추경)와 의결일입니다(의결일을 못 찾으면 게시일, 둘 다 없으면 생략).<br>
         · 예산 단위는 <b>백만원</b>이며, 빈칸은 자료가 없다는 뜻입니다(0이 아닙니다).<br>
         · <b>📄</b>를 누르면 원문 파일을 바로 받습니다(2023~2027년) — 세부사업과 전부처 재정사업 탭은 <b>예산서</b>,
-        공고정보 탭은 <b>공고문</b>입니다. 전부처 재정사업 탭의 2027년 예산서는 <b>정부안</b> 기준입니다.
+        공고정보 탭은 <b>공고문</b>입니다. 전부처 재정사업 탭의 2027년 사업설명서는 <b>정부안</b>이며, 국회확정 줄에는 이름이 같은 정부안 사업설명서를 붙였습니다.<br>
+        · <b>전부처 재정사업</b> 탭의 2027년은 <b>정부안</b>과 <b>국회확정</b> 예산이 함께 있습니다. '예산 단계'에서 고르며(기본: 국회확정), 둘 다 고르면 같은 사업이 두 번 잡혀 합계가 커집니다.
         지자체 예산서는 통본이라 올려 두지 않았습니다.
         공고명의 🔗 링크는 기업마당(인터넷)으로 바로 연결됩니다.<br>
         · 내려받기는 하루 한도가 있습니다(엑셀 내보내기·예산서). 한도는 자정(한국 시각)에 다시 찹니다.
@@ -845,7 +853,14 @@ function gonggoDocIcon(r){
 //  전부처 탭 - 재정사업 사업설명서
 function allDocIcon(r){
   if(STORAGE_YEARS.indexOf(String(r.year)) === -1) return "";
-  return fileIcon(r["예산서키"], r["예산서"], "사업설명서 내려받기");
+  //  국회확정 줄의 사업설명서는 이름이 맞는 정부안 사업설명서입니다(국회확정본은 아직 수집 전).
+  return fileIcon(r["예산서키"], r["예산서"], r["예산구분"] === "국회확정" ? "정부안 사업설명서 내려받기 (국회확정본은 아직 없음)" : "사업설명서 내려받기");
+}
+function stageTag(r){
+  const g = r["예산구분"];
+  if(g === "정부안") return " <span class='tag est' title=\"정부가 국회에 낸 예산안입니다. 국회 심의에서 바뀌었을 수 있습니다.\">정부안</span>";
+  if(g === "국회확정") return " <span class='tag' title=\"국회에서 확정된 예산입니다.\">국회확정</span>";
+  return "";
 }
 
 //  당해년도 추경 값 + 차수·날짜 꼬리표 (예: '2차 · 10.12 의결').
@@ -1057,9 +1072,9 @@ const COLS = {
     {key:"매핑출처", label:"매핑출처", opt:true, nosort:true, cls:"sub"},
   ],
   전부처: [
-    //  2027년은 확정 전 **정부안** 입니다. 숫자만 보여 주면 확정된 것처럼 읽히므로 꼬리표를 답니다.
+    //  2027년은 **정부안**과 **국회확정**이 함께 있어 줄마다 단계 꼬리표를 답니다(예산구분, allbiz_confirm.sql).
     {key:"year", label:"연도",
-     cell:r=>"<td>"+esc(r.year)+(String(r.year)==="2027" ? " <span class='tag est' title=\"확정 전 정부안입니다. 국회 심의에서 바뀔 수 있습니다.\">정부안</span>" : "")+"</td>"},
+     cell:r=>"<td>"+esc(r.year)+stageTag(r)+"</td>"},
     {key:"소관", label:"소관"},
     {key:"분야", label:"분야"},
     {key:"회계", label:"회계", opt:true},
@@ -1072,6 +1087,7 @@ const COLS = {
     {key:"전년본예산", label:"전년 본예산", opt:true, grp:"budget", num:true, chip:"전년 본예산"},
     {key:"전년추경", label:"전년 추경", opt:true, grp:"budget", num:true, chip:"전년 추경"},
     {key:"예산증감액", label:"예산 증감액", opt:true, grp:"budget", num:true, chip:"예산 증감액"},
+    {key:"정부안예산", label:"정부안 예산(백만원)", opt:true, grp:"budget", num:true, chip:"정부안 예산"},
     {key:"예산", label:"예산(백만원)", num:true},
   ],
 };
@@ -1087,12 +1103,19 @@ const SEARCH_FIELDS = {
 };
 
 // ===================== 상태 =====================
+//  전부처 탭 '예산 단계' 기본값. 2023~2026년 줄은 단계가 없어(null) 이 거르개와 관계없이 늘 보입니다.
+const DEFAULT_STAGE = () => new Set(["국회확정"]);
+//  탭별 최신 연도 — 탭을 옮길 때 그 탭 자료의 가장 늦은 연도를 고릅니다
+//  (세부·내역·공고 = 중앙부처·지자체 2026년, 전부처 재정사업 = 2027년, 2026-12-17).
+function latestYears(F){ return new Set(F && F.years && F.years.length ? [Math.max(...F.years)] : []); }
+
 const state = {
   mode: "세부", gubun: "중앙부처",
   years: new Set(),
   somewonC: new Set(), somewonJ: new Set(),
   sector: new Set(), naeSector: new Set(),
   somewonA: new Set(), sectorA: new Set(),
+  stageA: DEFAULT_STAGE(),   // 전부처: 예산 단계(2027년은 정부안·국회확정이 함께 있음 — 기본 국회확정)
   q: "",
   searchFields: DEFAULT_SEARCH_FIELDS(),
   ggUnlinked: false,        // 공고정보 탭: 사업 미연결 공고도 보기(기본은 연결된 공고만, 2026-12-02)
@@ -1204,6 +1227,7 @@ function buildFilterPanel(){
   $("#somewonBoxWrap").style.display = "";
   $("#sectorBoxWrap").style.display = "";
   $("#naeSectorBoxWrap").style.display = isNae ? "" : "none";
+  $("#stageBoxWrap").style.display = isAll ? "" : "none";
 
   $("#somewonLabel").textContent = isAll ? "소관" : (state.gubun==="지자체" ? "소관 (광역)" : "소관 (부처)");
   $("#sectorLabel").textContent = isAll ? "분야" : "세부분야";
@@ -1213,6 +1237,7 @@ function buildFilterPanel(){
   if(isAll){
     mountPicker("somewonBtn", "somewonPick", F.somewon || [], state.somewonA, () => search(true));
     mountPicker("sectorBtn", "sectorPick", F.sector || [], state.sectorA, () => search(true));
+    mountPicker("stageBtn", "stagePick", F.stages || [], state.stageA, () => search(true));
   }else{
     const somewonList = (F.somewon || {})[state.gubun] || [];
     const sectorList  = (F.sector  || {})[state.gubun] || [];
@@ -1399,6 +1424,7 @@ function buildQuery(limit, offset){
     return ["allbiz_search", Object.assign(base, {
       p_somewon: state.somewonA.size ? [...state.somewonA] : null,
       p_sector:  state.sectorA.size  ? [...state.sectorA]  : null,
+      p_stage:   state.stageA.size   ? [...state.stageA]   : null,
     })];
   }
   const sw = curSomewonSet();
@@ -1836,10 +1862,12 @@ async function setMode(mode, resetFilters){
     state.somewonC.clear(); state.somewonJ.clear();
     state.sector.clear(); state.naeSector.clear();
     state.somewonA.clear(); state.sectorA.clear();
+    state.stageA = DEFAULT_STAGE();
   }
   buildRail();
   $("#ggUnlinkedBox").style.display = mode==="공고" ? "" : "none";
   try{ await ensureFilters(mode); }catch(e){ /* buildFilterPanel 이 빈 목록으로 처리합니다 */ }
+  if(resetFilters) state.years = latestYears(curFilters());
   buildFilterPanel();
   buildAllChipGroups();
   buildSearchFieldChips();
@@ -1857,10 +1885,11 @@ $("#ggUnlinked").addEventListener("change", e => { state.ggUnlinked = e.target.c
 $("#exportCsv").addEventListener("click", exportCsv);
 $("#reset").addEventListener("click", () => {
   const F = curFilters();
-  state.years = new Set(F.years && F.years.length ? [Math.max(...F.years)] : []);
+  state.years = latestYears(F);
   state.somewonC.clear(); state.somewonJ.clear();
   state.sector.clear(); state.naeSector.clear();
   state.somewonA.clear(); state.sectorA.clear();
+  state.stageA = DEFAULT_STAGE();
   state.q = ""; $("#q").value = "";
   state.extraCols = DEFAULT_EXTRA();
   state.searchFields = DEFAULT_SEARCH_FIELDS();
