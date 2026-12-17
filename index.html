@@ -909,9 +909,9 @@ function bmCgSec(r){
 }
 //  평가등급 — 한 칸(2026-12-17: 평가 연도별 칸 → 다시 '평가등급' 한 칸).
 //  DB 의 평가등급은 '2024년도 중소기업지원사업 성과평가' 결과이고 2023년 사업 줄에 붙어 있습니다
-//  → 평가 연도 = 자료 연도 + 1. 세부사업 단위 결과라 같은 소관·세부사업명이면 어느 연도 행에도 보여 주고,
-//  옆에 'OOOO년도 평가' 꼬리표를 답니다(서버의 평가등급_연계·평가자료연도·평가보고서키,
-//  supabase/eval_fill.sql · eval_report.sql). 평가 보고서가 있으면 📄 로 받습니다.
+//  → 평가 연도 = 자료 연도 + 1. 세부사업 단위 결과라 같은 소관·세부사업명이면 어느 연도 행에도 보여 줍니다
+//  (서버의 평가등급_연계·평가자료연도·평가보고서키,
+//  supabase/eval_fill.sql · eval_report.sql). 평가 보고서가 있으면 📄 로 받습니다. 표에는 연도 꼬리표를 달지 않습니다(2026-12-17).
 function evalPick(r){
   if(!r["평가등급_연계"]) return null;
   const y = r["평가자료연도"] != null ? Number(r["평가자료연도"]) + 1 : null;
@@ -922,8 +922,6 @@ function evalCell(r){
   const e = evalPick(r);
   if(!e) return "<td></td>";
   return "<td style='white-space:nowrap'>" + bmGrade(e.g) +
-    (e.y ? " <span class='tag' style='font-size:10.5px;padding:1px 6px' title='" + esc(e.y) + "년도 중소기업지원사업 성과평가 결과(" +
-      esc(e.dy) + "년 사업 대상). 세부사업 단위 결과라 같은 소관·세부사업명이면 사업 연도와 관계없이 보여 줍니다'>" + esc(e.y) + "년도 평가</span>" : "") +
     (e.doc ? fileIcon(e.doc.k, e.doc.n, "평가 보고서 내려받기") : "") + "</td>";
 }
 function evalVal(r){
