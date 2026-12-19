@@ -5,14 +5,15 @@
 --
 --  ① 예산(일반회계·특별회계) — 열린재정 '세출 세목 예산편성현황(추경포함)'
 --     (chugyeong_central_semok, 2026-12-18 내려받음, 천원 → 백만원)
---     세목을 세부사업 코드(소관·회계·계정·프로그램·단위사업·세부사업)별로 더한 값입니다.
+--     세목을 세부사업(소관·회계·계정·프로그램·단위사업·세부사업 코드 + 세부사업명)별로 더한 값입니다.
+--     (원자료에 코드가 같은데 이름이 다른 서로 다른 사업이 8쌍 있어 이름까지 묶음 기준에 넣습니다.)
 --       본예산 · 추경정부안 · 추경(= 국회확정) · 국회증감(= 확정 - 정부안)
 --     2026년 추경은 1차 한 번입니다(원자료의 추경차수).
 --
 --  ② 기금 — 열린재정 자료에 기금이 없어, 2027년 정부안 예산서(all_biz 2027)의
 --     '전년본예산'·'전년추경' 열을 씁니다(전년 = 2026). 2027 정부안 제출(2026.9) 전 추경까지 반영.
 --     2027 예산서는 2027년 사업구조로 2026 금액을 다시 적으므로 2026 세부사업(all_biz 2026)과 짝을 짓습니다.
---       ㉠ 같은 소관 + 같은 이름(대소문자·띄어쓰기·가운뎃점·괄호·빗금·쉼표·마침표·붙임표 무시,
+--       ㉠ 같은 소관 + 같은 이름(이름은 소문자로 바꾸고 '㎓'→'ghz' 뒤 한글·영문·숫자만 남겨 비교,
 --          소관 이름의 띄어쓰기도 무시) — 후보가 여럿이면 단위사업·프로그램·금액·회계가 같은 쪽부터
 --       ㉡ 같은 소관·단위사업에서 2026 예산 = 2027 예산서의 전년본예산(0 아님)인 짝이 서로 하나뿐 → '이름 변경 추정'
 --       ㉢ 소관은 다르지만 같은 이름인 짝이 서로 하나뿐(금액이 같거나 이름 6자 이상) → '소관 이동 추정'
@@ -27,7 +28,9 @@
 --  · 다시 실행해도 됩니다(테이블을 새로 만들어 다시 채움). all_biz·all_biz_confirm·biz·chugyeong_central_semok 은 읽기만 합니다.
 -- =====================================================================
 
-drop table if exists public.central_chugyeong;
+-- 이 테이블에 기대는 뷰(biz_chugyeong_central·biz_chugyeong_all)도 함께 지워지므로,
+-- 이 파일을 실행한 뒤에는 supabase/chugyeong_central_sebu.sql 을 이어서 실행하십시오.
+drop table if exists public.central_chugyeong cascade;
 create table public.central_chugyeong (
   id               bigint generated always as identity primary key,
   year             integer not null,               -- 2026
@@ -65,32 +68,32 @@ drop table if exists pg_temp._o, pg_temp._l, pg_temp._a, pg_temp._b, pg_temp._m;
 create temp table _o as
 select row_number() over () oid, x.*,
        regexp_replace(x."소관", '[[:space:]]', '', 'g') sk,
-       regexp_replace(lower(x."세부사업명"), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g') nk,
-       regexp_replace(lower(coalesce(x."단위사업",'')), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g') uk
+       regexp_replace(replace(lower(x."세부사업명"), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g') nk,
+       regexp_replace(replace(lower(coalesce(x."단위사업",'')), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g') uk
   from (select "소관명" "소관", "회계명" "회계", "계정", "프로그램명" "프로그램", "단위사업명" "단위사업",
-               "세부사업코드", max("세부사업명") "세부사업명", max("추경차수") "추경차수",
+               "세부사업코드", "세부사업명", max("추경차수") "추경차수",
                sum("본예산") / 1000.0 bon, sum("추경정부안") / 1000.0 gov, sum("추경국회확정") / 1000.0 cf
           from public.chugyeong_central_semok
          where "회계년도" = 2026
            and "추경차수" = (select max("추경차수") from public.chugyeong_central_semok where "회계년도" = 2026)
          group by "소관코드", "소관명", "회계코드", "회계명", "계정", "프로그램코드", "프로그램명",
-                  "단위사업코드", "단위사업명", "세부사업코드") x;
+                  "단위사업코드", "단위사업명", "세부사업코드", "세부사업명") x;
 
 create temp table _a as          -- 2027 예산서 중 2026 금액이 있는 행
 select id, "소관", "회계", "프로그램", "단위사업", "세부사업명", "전년본예산", "전년추경",
        regexp_replace("소관", '[[:space:]]', '', 'g') sk,
-       regexp_replace(lower("세부사업명"), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g') nk,
-       regexp_replace(lower(coalesce("단위사업",'')), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g') uk,
-       regexp_replace(lower(coalesce("프로그램",'')), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g') pk
+       regexp_replace(replace(lower("세부사업명"), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g') nk,
+       regexp_replace(replace(lower(coalesce("단위사업",'')), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g') uk,
+       regexp_replace(replace(lower(coalesce("프로그램",'')), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g') pk
   from public.all_biz
  where year = 2027 and ("전년본예산" is not null or "전년추경" is not null);
 
 create temp table _b as          -- 2026 세부사업(all_biz)
 select id, "소관", "회계", "프로그램", "단위사업", "세부사업명", "예산",
        regexp_replace("소관", '[[:space:]]', '', 'g') sk,
-       regexp_replace(lower("세부사업명"), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g') nk,
-       regexp_replace(lower(coalesce("단위사업",'')), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g') uk,
-       regexp_replace(lower(coalesce("프로그램",'')), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g') pk
+       regexp_replace(replace(lower("세부사업명"), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g') nk,
+       regexp_replace(replace(lower(coalesce("단위사업",'')), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g') uk,
+       regexp_replace(replace(lower(coalesce("프로그램",'')), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g') pk
   from public.all_biz
  where year = 2026;
 
@@ -211,8 +214,8 @@ update public.central_chugyeong c
    and exists (select 1 from public.biz z
                 where z.year = 2026 and z.gubun = '중앙부처'
                   and regexp_replace(z."소관", '[[:space:]]', '', 'g') = regexp_replace(c."소관", '[[:space:]]', '', 'g')
-                  and regexp_replace(lower(z."세부사업명"), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g')
-                    = regexp_replace(lower(c."세부사업명"), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g'));
+                  and regexp_replace(replace(lower(z."세부사업명"), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g')
+                    = regexp_replace(replace(lower(c."세부사업명"), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g'));
 
 alter table public.central_chugyeong enable row level security;
 create policy central_chugyeong_read on public.central_chugyeong for select to authenticated using (true);

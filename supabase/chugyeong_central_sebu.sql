@@ -4,10 +4,11 @@
 --  · 원자료: central_chugyeong (supabase/central_chugyeong.sql)
 --      예산 = 열린재정 세목 예산편성현황(추경포함) 국회확정, 기금 = 2027 정부안 예산서 전년추경
 --  · 중앙부처 세부사업(biz_sebu, gubun='중앙부처')과 (연도 · 소관 · 세부사업명)으로 짝짓습니다.
---      ① 이름(소관 띄어쓰기, 이름의 띄어쓰기·가운뎃점·괄호·빗금·쉼표·마침표·붙임표 무시)
---         — 후보가 여럿이면 본예산이 세부예산과 같은(가까운) 쪽
---      ② 이름이 안 맞으면: 같은 소관에서 본예산 = 세부예산 이고 이름 첫 세 글자가 같은 후보가 하나뿐일 때
---         (예: '수출지원기반활용사업' = '수출지원기반활용', '디자인산업기술개발' = '디자인산업기술개발(R&D)')
+--      추경 값이 있는 행만 후보입니다. 소관은 띄어쓰기 무시, 이름은 소문자·'㎓'→'ghz' 뒤 한글·영문·숫자만 비교.
+--      ① 이름 — 2026 세부사업 행을 2027 구조 행보다 먼저, 그다음 본예산이 세부예산과 같은(가까운) 쪽
+--      ② 이름이 안 맞으면: 같은 소관에서 본예산 = 세부예산 이고 이름 첫 두 글자가 같은 후보가 하나뿐일 때
+--         (예: '수출지원기반활용사업' = '수출지원기반활용', '일반보증 대위변제' = '일반보증'(2027 이름),
+--              '산재근로자 재활복지지원' = '산재노동자 일터복귀종합지원'(2027 이름))
 --  · 중앙부처는 추경 자료가 사업 전체에 있어, 추경에서 바뀌지 않은 사업도 값(= 본예산)이 보입니다.
 --    (지자체는 시도 명세서에 바뀐 사업만 실려 빈칸이 많습니다 — supabase/chugyeong_sebu.sql)
 --  · 추경일은 원자료에 없어 비워 둡니다.
@@ -21,23 +22,24 @@ with (security_invoker = true) as
 with s as (
   select year, "소관", "세부사업명", "세부예산",
          regexp_replace("소관", '[[:space:]]', '', 'g') sk,
-         regexp_replace(lower("세부사업명"), '[[:space:]·ㆍ‧・․()\[\]/,.-]', '', 'g') nk
+         regexp_replace(replace(lower("세부사업명"), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g') nk
     from public.biz_sebu
    where gubun = '중앙부처'
 ), c as (
   select *, regexp_replace("소관", '[[:space:]]', '', 'g') sk,
-         regexp_replace(lower("세부사업명"), '[[:space:]·ㆍ‧・․()\[\]/,.-]', '', 'g') nk
+         regexp_replace(replace(lower("세부사업명"), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g') nk
     from public.central_chugyeong
-   where "출처" <> '2027 예산서(2027 구조)'
-), n as (           -- ① 이름
+   where "추경" is not null
+), n as (           -- ① 이름 (2027 구조 행보다 2026 행 우선)
   select distinct on (s.year, s."소관", s."세부사업명") s.year, s."소관", s."세부사업명", c.id cid, '이름'::text how
     from s join c on c.year = s.year and c.sk = s.sk and c.nk = s.nk
    order by s.year, s."소관", s."세부사업명",
+            (c."출처" <> '2027 예산서(2027 구조)') desc,
             (round(c."본예산") = round(s."세부예산")) desc, abs(c."본예산" - s."세부예산") nulls last, c.id
-), a as (           -- ② 금액 + 이름 첫 세 글자, 후보가 하나뿐
+), a as (           -- ② 금액 + 이름 첫 두 글자, 후보가 하나뿐 (2027 구조 행 포함)
   select s.year, s."소관", s."세부사업명", min(c.id) cid, '금액·이름 앞부분'::text how
     from s join c on c.year = s.year and c.sk = s.sk and round(c."본예산") = round(s."세부예산")
-                 and left(c.nk, 3) = left(s.nk, 3)
+                 and left(c.nk, 2) = left(s.nk, 2)
    where not exists (select 1 from n where n.year = s.year and n."소관" = s."소관" and n."세부사업명" = s."세부사업명")
      and s."세부예산" is not null
    group by s.year, s."소관", s."세부사업명"
@@ -59,7 +61,7 @@ select m.year, m."소관", m."세부사업명",
        c."출처"                                  as "추경출처",
        m.how                                     as "추경짝"
   from m join c on c.id = m.cid
- where c."추경" is not null;
+;
 
 revoke all on public.biz_chugyeong_central from anon, authenticated;
 grant select on public.biz_chugyeong_central to authenticated;
