@@ -1,61 +1,80 @@
 -- =====================================================================
---  2026년 중앙부처 세부사업 추경예산 → central_chugyeong (2026-12-18)
+--  2026년 중앙부처 세부사업 추경예산 → central_chugyeong (2026-12-19)
 --
---  · 원자료: all_biz year=2027 (2027년 정부안 예산서)의 '전년본예산'·'전년추경' 열.
---    2027 예산서의 '전년도' = 2026년이므로 전년추경 = 2026년 추경 후 예산(백만원)입니다.
---    → 2027 정부안 제출(2026.9) 이전에 국회를 통과한 추경까지만 반영됩니다.
---  · 2027 예산서는 2027년 사업구조로 2026년 금액을 다시 적습니다(통폐합·분리·이름 변경).
---    그래서 2026 세부사업(all_biz year=2026)과 아래 순서로 짝을 짓습니다.
---      ① 같은 소관 + 같은 이름(대소문자·띄어쓰기·가운뎃점·괄호·빗금·쉼표·마침표·붙임표 무시)
---         — 같은 이름 후보가 여럿이면 단위사업·프로그램·금액·회계가 같은 쪽부터 한 쌍씩
---         (소관 이름의 띄어쓰기 차이도 무시: '국무조정실및국무총리비서실' = '국무조정실 및 국무총리비서실')
---      ② 이름은 다르지만 같은 소관·단위사업에서 2026 예산 = 2027 예산서의 전년본예산(0 아님)인
---         짝이 서로 하나뿐인 경우 → '이름 변경 추정'
---      ③ 소관은 다르지만 같은 이름인 짝이 서로 하나뿐(금액이 같거나 이름 6자 이상) → '소관 이동 추정'
---  · 행 종류(구분)
---      '2026 세부사업'    : 2026 세부사업 한 줄씩. 짝이 없으면 추경 = null(자료 없음)
---      '2027 구조 재작성' : 2027 예산서에 2026 금액이 있지만 2026 세부사업과 짝이 없는 사업
---                          (통폐합·분리 등. 이름은 2027 사업명)
---  · 추경증감 = 2027 예산서의 전년추경 - 전년본예산 (추경으로 바뀐 금액만. 통폐합 효과는 빠짐)
---  · 구조: '동일'          = 2026 예산 = 2027 예산서의 전년본예산 → 추경 = 2027 예산서의 전년추경
---          '2026 금액 없음' = 2026 행에 예산이 비어 있음(주로 기금) → 본예산·추경 모두 2027 예산서 값
---          '재구성'        = 둘이 다름(2027 구조로 다시 묶임) → 추경 = 2026 본예산 + 추경증감
---                            (추경증감이 0이 아니면 '추정' — 비고 참고)
---  · 본예산_2027기준·추경_2027기준: 2027 예산서에 적힌 그대로의 값(재구성 사업은 범위가 다름)
+--  원자료 두 가지를 합칩니다. 금액은 모두 백만원.
+--
+--  ① 예산(일반회계·특별회계) — 열린재정 '세출 세목 예산편성현황(추경포함)'
+--     (chugyeong_central_semok, 2026-12-18 내려받음, 천원 → 백만원)
+--     세목을 세부사업 코드(소관·회계·계정·프로그램·단위사업·세부사업)별로 더한 값입니다.
+--       본예산 · 추경정부안 · 추경(= 국회확정) · 국회증감(= 확정 - 정부안)
+--     2026년 추경은 1차 한 번입니다(원자료의 추경차수).
+--
+--  ② 기금 — 열린재정 자료에 기금이 없어, 2027년 정부안 예산서(all_biz 2027)의
+--     '전년본예산'·'전년추경' 열을 씁니다(전년 = 2026). 2027 정부안 제출(2026.9) 전 추경까지 반영.
+--     2027 예산서는 2027년 사업구조로 2026 금액을 다시 적으므로 2026 세부사업(all_biz 2026)과 짝을 짓습니다.
+--       ㉠ 같은 소관 + 같은 이름(대소문자·띄어쓰기·가운뎃점·괄호·빗금·쉼표·마침표·붙임표 무시,
+--          소관 이름의 띄어쓰기도 무시) — 후보가 여럿이면 단위사업·프로그램·금액·회계가 같은 쪽부터
+--       ㉡ 같은 소관·단위사업에서 2026 예산 = 2027 예산서의 전년본예산(0 아님)인 짝이 서로 하나뿐 → '이름 변경 추정'
+--       ㉢ 소관은 다르지만 같은 이름인 짝이 서로 하나뿐(금액이 같거나 이름 6자 이상) → '소관 이동 추정'
+--     구조: '동일'          = 2026 예산 = 전년본예산 → 추경 = 전년추경
+--           '2026 금액 없음' = 2026 행에 예산이 비어 있음 → 본예산·추경 모두 2027 예산서 값
+--           '재구성'        = 둘이 다름 → 추경 = 2026 본예산 + (전년추경 - 전년본예산)  (증감이 있으면 '추정')
+--     2026 세부사업과 짝이 없는 2027 기금 사업(통폐합 등)은 2027 사업명 그대로 한 줄('2027 구조')로 넣습니다.
+--
+--  · 구분: '예산' | '기금'     · 출처: '열린재정(국회확정)' | '2027 예산서(전년추경)' | '2027 예산서(2027 구조)'
+--  · 추경_2027예산서(예산 행): 같은 사업의 2027 예산서 전년추경 — 두 자료 대조용(범위가 같은 경우만)
 --  · 중기지원목록: 2026 중앙부처 중소기업 지원사업 목록(biz)에 같은 소관·이름이 있는 사업
---  · 다시 실행해도 됩니다(테이블을 새로 만들어 다시 채움). all_biz·biz 는 잠긴 테이블이라 읽기만 합니다.
+--  · 다시 실행해도 됩니다(테이블을 새로 만들어 다시 채움). all_biz·all_biz_confirm·biz·chugyeong_central_semok 은 읽기만 합니다.
 -- =====================================================================
 
 drop table if exists public.central_chugyeong;
 create table public.central_chugyeong (
   id               bigint generated always as identity primary key,
-  year             integer not null,               -- 추경 연도(2026)
-  "구분"            text    not null,               -- '2026 세부사업' | '2027 구조 재작성'
+  year             integer not null,               -- 2026
+  "구분"            text    not null,               -- 예산 | 기금
+  "출처"            text    not null,
   "소관"            text,
   "회계"            text,
+  "계정"            text,
   "프로그램"         text,
   "단위사업"         text,
   "세부사업명"       text,
-  "본예산"           numeric,                       -- 2026 본예산(백만원)
-  "추경"             numeric,                       -- 2026 추경 후 예산(백만원), null = 자료 없음
-  "추경증감"         numeric,                       -- 추경으로 바뀐 금액(백만원)
-  "추경변경"         boolean,                       -- 추경에서 금액이 바뀌었는지
-  "본예산_2027기준"   numeric,                       -- 2027 예산서의 전년본예산
-  "추경_2027기준"     numeric,                       -- 2027 예산서의 전년추경
-  "짝"               text,                          -- 같은 이름 | 이름 정규화 | 이름 변경 추정 | 소관 이동 추정 | 짝 없음
-  "구조"             text,                          -- 동일 | 2026 금액 없음 | 재구성
+  "세부사업코드"     text,                          -- 예산 행(열린재정)만
+  "추경차수"         integer,
+  "본예산"           numeric,                       -- 2026 본예산
+  "추경정부안"       numeric,                       -- 예산 행만
+  "추경"             numeric,                       -- 2026 추경 후 예산(국회확정). null = 자료 없음
+  "추경증감"         numeric,                       -- 추경 - 본예산 (기금: 전년추경 - 전년본예산)
+  "추경변경"         boolean,
+  "국회증감"         numeric,                       -- 추경(확정) - 추경정부안, 예산 행만
+  "추경_2027예산서"   numeric,
+  "짝"               text,                          -- 기금 행: 같은 이름 | 이름 정규화 | 이름 변경 추정 | 소관 이동 추정 | 짝 없음
+  "구조"             text,                          -- 기금 행: 동일 | 2026 금액 없음 | 재구성
   "비고"             text,
-  "사업명_2027"      text,                          -- 짝지은 2027 세부사업명
+  "사업명_2027"      text,
   "중기지원목록"      boolean not null default false,
   allbiz_2026_id   bigint,
   allbiz_2027_id   bigint,
-  "출처"             text not null default '2027년 정부안 예산서 전년도 추경 열(all_biz 2027)',
   loaded_at        timestamptz not null default now()
 );
-
 create index central_chugyeong_k on public.central_chugyeong (year, "소관", "세부사업명");
 
-drop table if exists pg_temp._a, pg_temp._b, pg_temp._m;
+drop table if exists pg_temp._o, pg_temp._l, pg_temp._a, pg_temp._b, pg_temp._m;
+
+-- 열린재정: 세부사업별 합계(가장 늦은 추경차수)
+create temp table _o as
+select row_number() over () oid, x.*,
+       regexp_replace(x."소관", '[[:space:]]', '', 'g') sk,
+       regexp_replace(lower(x."세부사업명"), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g') nk,
+       regexp_replace(lower(coalesce(x."단위사업",'')), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g') uk
+  from (select "소관명" "소관", "회계명" "회계", "계정", "프로그램명" "프로그램", "단위사업명" "단위사업",
+               "세부사업코드", max("세부사업명") "세부사업명", max("추경차수") "추경차수",
+               sum("본예산") / 1000.0 bon, sum("추경정부안") / 1000.0 gov, sum("추경국회확정") / 1000.0 cf
+          from public.chugyeong_central_semok
+         where "회계년도" = 2026
+           and "추경차수" = (select max("추경차수") from public.chugyeong_central_semok where "회계년도" = 2026)
+         group by "소관코드", "소관명", "회계코드", "회계명", "계정", "프로그램코드", "프로그램명",
+                  "단위사업코드", "단위사업명", "세부사업코드") x;
 
 create temp table _a as          -- 2027 예산서 중 2026 금액이 있는 행
 select id, "소관", "회계", "프로그램", "단위사업", "세부사업명", "전년본예산", "전년추경",
@@ -66,7 +85,7 @@ select id, "소관", "회계", "프로그램", "단위사업", "세부사업명"
   from public.all_biz
  where year = 2027 and ("전년본예산" is not null or "전년추경" is not null);
 
-create temp table _b as          -- 2026 세부사업
+create temp table _b as          -- 2026 세부사업(all_biz)
 select id, "소관", "회계", "프로그램", "단위사업", "세부사업명", "예산",
        regexp_replace("소관", '[[:space:]]', '', 'g') sk,
        regexp_replace(lower("세부사업명"), '[[:space:]·ㆍ()\[\]/,.-]', '', 'g') nk,
@@ -75,12 +94,25 @@ select id, "소관", "회계", "프로그램", "단위사업", "세부사업명"
   from public.all_biz
  where year = 2026;
 
-create temp table _m (a bigint primary key, b bigint unique, how text);
+create temp table _l (o bigint primary key, b bigint unique);   -- 열린재정 ↔ all_biz 2026
+create temp table _m (a bigint primary key, b bigint unique, how text);  -- all_biz 2027 ↔ 2026
 
--- ① 이름 짝: 점수 높은 순으로 한 쌍씩 확정(양쪽 모두 아직 안 쓰인 것만)
 do $$
 declare r record;
 begin
+  -- 열린재정 세부사업 ↔ all_biz 2026: 같은 소관·이름, 회계·단위사업·금액이 같은 쪽부터 한 쌍씩
+  for r in
+    select o.oid, b.id
+      from _o o join _b b on b.sk = o.sk and b.nk = o.nk
+     order by (o."회계" is not distinct from b."회계")::int * 4 + (o.uk = b.uk)::int * 2
+              + (round(o.bon) = b."예산")::int desc, o.oid, b.id
+  loop
+    if not exists (select 1 from _l where _l.o = r.oid or _l.b = r.id) then
+      insert into _l values (r.oid, r.id);
+    end if;
+  end loop;
+
+  -- ㉠ 2027 예산서 ↔ 2026 세부사업: 이름
   for r in
     select a.id a, b.id b,
            case when a."세부사업명" = b."세부사업명" then '같은 이름' else '이름 정규화' end how
@@ -96,7 +128,7 @@ begin
   end loop;
 end $$;
 
--- ② 이름 변경 추정: 같은 소관·단위사업, 2026 예산 = 전년본예산(0 아님), 서로 하나뿐
+-- ㉡ 이름 변경 추정
 insert into _m
 select a.id, b.id, '이름 변경 추정'
   from _a a join _b b
@@ -107,8 +139,7 @@ select a.id, b.id, '이름 변경 추정'
    and (select count(*) from _a a2 join _b b2 on b2.sk = a2.sk and b2.uk = a2.uk and b2."예산" = a2."전년본예산"
          where b2.id = b.id and a2.id not in (select _m.a from _m)) = 1;
 
--- ③ 소관 이동 추정: 소관은 다르지만 이름(정규화)이 같은 짝이 서로 하나뿐
---    (2027년에 다른 부처·기금으로 옮겨진 사업. 흔한 이름의 오짝을 막으려 금액이 같거나 이름이 6자 이상)
+-- ㉢ 소관 이동 추정
 insert into _m
 select a.id, b.id, '소관 이동 추정'
   from _a a join _b b on b.nk = a.nk and b.sk <> a.sk
@@ -117,18 +148,34 @@ select a.id, b.id, '소관 이동 추정'
    and (select count(*) from _b b2 where b2.nk = a.nk and b2.sk <> a.sk and b2.id not in (select _m.b from _m)) = 1
    and (select count(*) from _a a2 where a2.nk = b.nk and a2.sk <> b.sk and a2.id not in (select _m.a from _m)) = 1;
 
--- 2026 세부사업 전체(짝이 있으면 추경 값)
+-- ① 예산: 열린재정 세부사업 전체
 insert into public.central_chugyeong
-  (year, "구분", "소관", "회계", "프로그램", "단위사업", "세부사업명", "본예산", "추경", "추경증감", "추경변경",
-   "본예산_2027기준", "추경_2027기준", "짝", "구조", "비고", "사업명_2027", allbiz_2026_id, allbiz_2027_id)
-select 2026, '2026 세부사업', x."소관", x."회계", x."프로그램", x."단위사업", x."세부사업명",
+  (year, "구분", "출처", "소관", "회계", "계정", "프로그램", "단위사업", "세부사업명", "세부사업코드", "추경차수",
+   "본예산", "추경정부안", "추경", "추경증감", "추경변경", "국회증감", "추경_2027예산서", "사업명_2027",
+   allbiz_2026_id, allbiz_2027_id)
+select 2026, '예산', '열린재정(국회확정)', o."소관", o."회계", o."계정", o."프로그램", o."단위사업", o."세부사업명",
+       o."세부사업코드", o."추경차수",
+       o.bon, o.gov, o.cf, o.cf - o.bon, o.cf <> o.bon, o.cf - o.gov,
+       case when a."전년본예산" = round(o.bon) then a."전년추경" end,
+       a."세부사업명", l.b, a.id
+  from _o o
+  left join _l l on l.o = o.oid
+  left join _m m on m.b = l.b
+  left join _a a on a.id = m.a;
+
+-- ② 기금: 열린재정에 없는 2026 세부사업(기금 또는 회계 미기재) — 2027 예산서 값
+insert into public.central_chugyeong
+  (year, "구분", "출처", "소관", "회계", "프로그램", "단위사업", "세부사업명", "본예산", "추경", "추경증감", "추경변경",
+   "짝", "구조", "비고", "사업명_2027", allbiz_2026_id, allbiz_2027_id)
+select 2026, '기금', '2027 예산서(전년추경)', x."소관", x."회계", x."프로그램", x."단위사업", x."세부사업명",
        coalesce(x."예산", x.a_bon),
        case when x.a_id is null then null
             when x."구조" = '재구성' then x."예산" + x.d
             else x.a_cg end,
-       x.d, x.d <> 0, x.a_bon, x.a_cg,
+       x.d, x.d <> 0,
        coalesce(x.how, '짝 없음'), x."구조",
-       case when x."구조" = '재구성' and x.d <> 0
+       case when x.a_id is null then '2027 예산서에 짝이 없어 추경 자료 없음'
+            when x."구조" = '재구성' and x.d <> 0
             then '추정: 2026 본예산 + 2027 예산서의 추경증감(2027 사업 ''' || x.a_name || ''' 기준)' end,
        x.a_name, x.id, x.a_id
   from (select b.*, m.how, a.id a_id, a."세부사업명" a_name, a."전년본예산" a_bon, a."전년추경" a_cg,
@@ -138,23 +185,29 @@ select 2026, '2026 세부사업', x."소관", x."회계", x."프로그램", x."�
                     when b."예산" = a."전년본예산" then '동일' else '재구성' end "구조"
           from _b b
           left join _m m on m.b = b.id
-          left join _a a on a.id = m.a) x;
+          left join _a a on a.id = m.a
+         where b.id not in (select _l.b from _l)
+           and (b."회계" ~ '기금' or b."회계" is null)) x;
 
--- 2027 예산서에만 있는 2026 금액(2027 구조로 다시 묶인 사업)
+-- ② 기금: 2026 세부사업과 짝이 없는 2027 기금 사업(통폐합 등, 2027 사업명)
+--    기금 여부: 2027 국회확정(all_biz_confirm)의 회계명, 없으면 열린재정에 같은 소관·단위사업이 없는 경우
 insert into public.central_chugyeong
-  (year, "구분", "소관", "회계", "프로그램", "단위사업", "세부사업명", "본예산", "추경", "추경증감", "추경변경",
-   "본예산_2027기준", "추경_2027기준", "짝", "구조", "비고", "사업명_2027", allbiz_2026_id, allbiz_2027_id)
-select 2026, '2027 구조 재작성', a."소관", a."회계", a."프로그램", a."단위사업", a."세부사업명",
+  (year, "구분", "출처", "소관", "회계", "프로그램", "단위사업", "세부사업명", "본예산", "추경", "추경증감", "추경변경",
+   "짝", "구조", "비고", "사업명_2027", allbiz_2027_id)
+select 2026, '기금', '2027 예산서(2027 구조)', a."소관", coalesce(f."회계", a."회계"), a."프로그램", a."단위사업", a."세부사업명",
        a."전년본예산", a."전년추경", a."전년추경" - a."전년본예산", a."전년추경" <> a."전년본예산",
-       a."전년본예산", a."전년추경", '짝 없음', '재구성',
-       '2026 세부사업과 짝 없음(통폐합·분리·신설 등). 이름은 2027 사업명', a."세부사업명", null, a.id
+       '짝 없음', '재구성',
+       '2026 세부사업과 짝 없음(통폐합·분리·신설 등). 이름은 2027 사업명, 금액은 2027 사업 범위',
+       a."세부사업명", a.id
   from _a a
- where a.id not in (select _m.a from _m);
+  left join lateral (select c."회계" from public.all_biz_confirm c where c."정부안id" = a.id limit 1) f on true
+ where a.id not in (select _m.a from _m)
+   and coalesce(f."회계" ~ '기금', not exists (select 1 from _o o where o.sk = a.sk and o.uk = a.uk));
 
 -- 2026 중앙부처 중소기업 지원사업 목록(biz) 표시: 같은 소관 + 같은 이름(정규화)
 update public.central_chugyeong c
    set "중기지원목록" = true
- where c."구분" = '2026 세부사업'
+ where c."출처" <> '2027 예산서(2027 구조)'
    and exists (select 1 from public.biz z
                 where z.year = 2026 and z.gubun = '중앙부처'
                   and regexp_replace(z."소관", '[[:space:]]', '', 'g') = regexp_replace(c."소관", '[[:space:]]', '', 'g')
@@ -167,6 +220,6 @@ revoke all on public.central_chugyeong from anon, authenticated;
 grant select on public.central_chugyeong to authenticated;
 
 comment on table public.central_chugyeong is
-  '2026년 중앙부처 세부사업 추경예산(백만원). 원자료: 2027년 정부안 예산서 전년도 추경 열(all_biz 2027). supabase/central_chugyeong.sql';
+  '2026년 중앙부처 세부사업 추경예산(백만원). 예산: 열린재정 세목 예산편성현황(추경포함) 국회확정, 기금: 2027년 정부안 예산서 전년추경. supabase/central_chugyeong.sql';
 
-drop table if exists pg_temp._a, pg_temp._b, pg_temp._m;
+drop table if exists pg_temp._o, pg_temp._l, pg_temp._a, pg_temp._b, pg_temp._m;
