@@ -907,10 +907,9 @@ function bmCgSec(r){
     "이 사업이 빠진 차수는 표에 없습니다. 날짜는 의결일이며, 의결일을 못 찾은 차수는 게시일을 적거나 비워 두었습니다.</div>", h.length);
 }
 //  평가등급 — 한 칸(2026-12-17: 평가 연도별 칸 → 다시 '평가등급' 한 칸).
-//  DB 의 평가등급은 '2024년도 중소기업지원사업 성과평가' 결과이고 2023년 사업 줄에 붙어 있습니다
-//  → 평가 연도 = 자료 연도 + 1. 세부사업 단위 결과라 같은 소관·세부사업명이면 어느 연도 행에도 보여 줍니다
-//  (서버의 평가등급_연계·평가자료연도·평가보고서키,
-//  supabase/eval_fill.sql · eval_report.sql). 평가 보고서가 있으면 📄 로 받습니다. 표에는 연도 꼬리표를 달지 않습니다(2026-12-17).
+//  평가등급은 2024·2025·2026년도 중소기업지원사업 성과평가 결과입니다(supabase/perf_grade.sql).
+//  평가 연도 = 자료 연도 + 1. 행마다 그 행 연도 사업을 대상으로 한 평가를 쓰고(2025년 행 → 2026년도 평가),
+//  없으면 가까운 연도의 평가를 씁니다(서버의 평가등급_연계·평가자료연도·평가보고서키). 평가 보고서가 있으면 📄 로 받습니다. 표에는 연도 꼬리표를 달지 않습니다(2026-12-17).
 function evalPick(r){
   if(!r["평가등급_연계"]) return null;
   const y = r["평가자료연도"] != null ? Number(r["평가자료연도"]) + 1 : null;
@@ -1561,20 +1560,28 @@ async function bmFetchNae(k){
   const rows = ((res && res.rows) || []).filter(r => bmSameSebu(r, k) && r["내역사업명"] === k.nae);
   return (k.id && rows.find(r => r.id === k.id)) || rows[0] || null;
 }
-//  성과평가 결과 — 세부사업 단위 값인데 **일부 연도 자료(현재 2023년)에만** 들어 있습니다.
-//  그래서 보고 있는 연도만이 아니라 같은 소관·세부사업명의 모든 연도에서 모아 옵니다.
-//  (biz 의 내역 줄마다 같은 등급이 붙어 있고, 등급이 있는 줄은 모두 내역사업명이 있어 naeyeok_search 로 다 잡힙니다.)
+//  성과평가 결과 — 세부사업 단위 값입니다. 같은 소관·세부사업명의 모든 연도 행에서 평가이력을 모읍니다
+//  (보고 있는 세부사업 행의 평가이력도 bmEvalSec 에서 합칩니다).
 async function bmFetchEval(k){
   if(k.gubun !== "중앙부처") return [];
   const res = await rpc("naeyeok_search", Object.assign(bmArgs(k, k.sebu, {p_sort: "year", p_desc: true}), {p_years: null}));
-  //  각 행에 붙는 '가장 가까운 연도의 평가'(평가등급_연계 …, supabase/eval_report.sql)를 모읍니다.
-  //  평가가 있는 연도의 행은 자기 연도 평가를 가리키므로 모든 평가 연도가 빠짐없이 모입니다.
+  //  각 행의 평가이력(그 사업의 모든 평가, supabase/perf_grade.sql)을 모읍니다.
+  return bmEvalMerge([], ((res && res.rows) || []).filter(r => r["소관"] === k.somewon && r["세부사업명"] === k.sebu));
+}
+//  평가 목록 합치기 — 행들의 평가이력 [{y,g,p,k}] 와 (옛 판) 평가등급_연계 를 같은 연도·등급·보고서끼리 하나로.
+function bmEvalMerge(list, rows){
   const seen = {};
-  ((res && res.rows) || []).forEach(r => {
-    if(r["소관"] !== k.somewon || r["세부사업명"] !== k.sebu || !bmHas(r["평가등급_연계"])) return;
-    const key = r["평가자료연도"] + "|" + r["평가등급_연계"] + "|" + (r["평가보고서"] || "");
-    if(!seen[key]) seen[key] = {year: r["평가자료연도"], grade: r["평가등급_연계"],
-                                report: r["평가보고서"] || "", docKey: r["평가보고서키"] || ""};
+  const add = e => { if(!e || !bmHas(e.grade)) return;
+    const key = e.year + "|" + e.grade + "|" + (e.report || "");
+    if(!seen[key]) seen[key] = e; else if(!seen[key].docKey && e.docKey) seen[key].docKey = e.docKey; };
+  (list || []).forEach(add);
+  (rows || []).forEach(r => {
+    if(!r) return;
+    let h = r["평가이력"];
+    if(typeof h === "string"){ try{ h = JSON.parse(h); }catch(_){ h = null; } }
+    (Array.isArray(h) ? h : []).forEach(x => add({year: x.y, grade: x.g, report: x.p || "", docKey: x.k || ""}));
+    if(bmHas(r["평가등급_연계"])) add({year: r["평가자료연도"], grade: r["평가등급_연계"],
+                                      report: r["평가보고서"] || "", docKey: r["평가보고서키"] || ""});
   });
   return Object.values(seen).sort((a, b) => b.year - a.year);
 }
@@ -1732,19 +1739,19 @@ function bmListSec(title, list, table){
 }
 
 function bmGrade(g){
-  const cls = /우수/.test(g) ? " good" : /개선|미흡|부진/.test(g) ? " bad" : "";
+  const cls = /우수/.test(g) ? " good" : /개선|미흡|부진|감액/.test(g) ? " bad" : "";
   return "<span class='grade" + cls + "'>" + esc(g) + "</span>";
 }
 //  성과평가 결과 칸 — 들어온 평가 결과만 한 줄씩(평가 연도 = 자료 연도 + 1). 중앙부처만 그립니다
 //  (지자체 사업은 성과평가 대상이 아닙니다).
 function bmEvalSec(d, r, title){
   if(r.gubun !== "중앙부처") return "";
-  const list = d.evals;
+  const list = d.evals === null && !r["평가이력"] ? null : bmEvalMerge(d.evals || [], [r]);
   if(list === null) return bmSec(title, "<div class='bm-note'>성과평가 결과를 받지 못했습니다.</div>");
   if(!list.length) return bmSec(title, "<div class='bm-note'>이 사업의 성과평가 결과가 없습니다.</div>");
   const rows = list.slice().sort((a, b) => Number(b.year) - Number(a.year)).map(e => {
     const parts = String(e.report).split("/");
-    const file = parts.pop(), area = parts.join("/");
+    const file = parts.pop(), area = parts.pop() || "";
     return "<tr><td>" + (Number(e.year) + 1) + "년도 평가</td><td>" + bmGrade(e.grade) + "</td>" +
       "<td class='sub'>" + esc(area) + "</td><td class='sub'>" + esc(file) +
       (e.docKey ? fileIcon(e.docKey, e.report, "평가 보고서 내려받기") : "") + "</td></tr>";
@@ -1752,8 +1759,8 @@ function bmEvalSec(d, r, title){
   return bmSec(title,
     "<div class='bm-list'><table><thead><tr><th>평가 연도</th><th>평가등급</th><th>평가 분야</th><th>평가 보고서</th></tr></thead>" +
     "<tbody>" + rows + "</tbody></table></div>" +
-    "<div class='bm-note'>세부사업 단위 결과라 같은 소관·세부사업명이면 사업 연도와 관계없이 보여 줍니다. " +
-    "2024년도 평가는 2023년 사업 자료를 대상으로 합니다.</div>");
+    "<div class='bm-note'>세부사업 단위 결과라 같은 사업이면 사업 연도와 관계없이 모두 보여 줍니다. " +
+    "평가는 전년도 사업을 대상으로 합니다(예: 2026년도 평가 = 2025년 사업).</div>");
 }
 
 function bmSebuBody(d){
