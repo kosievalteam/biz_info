@@ -420,6 +420,71 @@
     body.bm-open .bm-tools{display:none}
     body.bm-open .bm-list{max-height:none;overflow:visible}
   }
+
+  /* ---- 사업돋보기 도우미(챗봇) — 오른쪽 아래 단추 + 대화창 ----
+     답은 Edge Function biz-chat 이 DB 를 조회해 만듭니다(supabase/functions/biz-chat). */
+  .cb-fab{position:fixed;right:24px;bottom:24px;z-index:55;display:none;align-items:center;gap:8px;
+    border:0;border-radius:999px;padding:12px 18px 12px 14px;cursor:pointer;
+    background:linear-gradient(135deg,var(--teal) 0%,var(--green) 100%);color:#fff;
+    font-size:13.5px;font-weight:800;box-shadow:0 6px 18px rgba(0,74,82,.28)}
+  .cb-fab:hover{filter:brightness(1.06)}
+  .cb-fab svg{width:20px;height:20px}
+  .app.on ~ .cb-fab{display:flex}
+  body.cb-open .cb-fab{display:none}
+  .cb{position:fixed;right:24px;bottom:24px;z-index:56;width:min(440px,calc(100vw - 32px));
+    height:min(680px,calc(100vh - 48px));background:#fff;border:1px solid var(--line);border-radius:14px;
+    box-shadow:0 12px 36px rgba(15,23,42,.22);display:none;flex-direction:column;overflow:hidden}
+  body.cb-open .cb{display:flex}
+  .cb-hd{display:flex;align-items:center;gap:8px;padding:12px 14px;color:#fff;
+    background:linear-gradient(120deg,var(--teal-d) 0%,var(--teal) 60%,var(--green) 100%)}
+  .cb-hd h2{margin:0;font-size:14.5px;font-weight:800;flex:1;line-height:1.3}
+  .cb-hd h2 small{display:block;font-size:10.5px;font-weight:600;opacity:.85}
+  .cb-hd button{border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;border-radius:8px;
+    padding:4px 9px;font-size:11.5px;font-weight:700;cursor:pointer}
+  .cb-hd button:hover{background:rgba(255,255,255,.14)}
+  .cb-body{flex:1;overflow:auto;padding:14px;background:#f7fafb;display:flex;flex-direction:column;gap:10px}
+  .cb-m{max-width:92%;font-size:13px;line-height:1.65;word-break:break-word}
+  .cb-m.u{align-self:flex-end;background:var(--teal);color:#fff;border-radius:12px 12px 2px 12px;padding:8px 12px;white-space:pre-wrap}
+  .cb-m.a{align-self:flex-start;background:#fff;border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:10px 13px}
+  .cb-m.a.err{border-color:#f3d2b3;background:#fdf6ef;color:var(--warn);font-weight:700}
+  .cb-m.a p{margin:0 0 7px}
+  .cb-m.a p:last-child{margin-bottom:0}
+  .cb-m.a h4{margin:8px 0 5px;font-size:13px;color:var(--teal-d)}
+  .cb-m.a ul,.cb-m.a ol{margin:2px 0 8px;padding-left:20px}
+  .cb-m.a li{margin:1px 0}
+  .cb-m.a code{background:var(--dim-bg);border-radius:4px;padding:0 4px;font-size:12px}
+  .cb-m.a a{color:var(--teal-d);font-weight:700}
+  .cb-tw{overflow:auto;margin:4px 0 8px;border:1px solid var(--line);border-radius:8px}
+  .cb-m.a table{border-collapse:collapse;font-size:12px;width:100%}
+  .cb-m.a th,.cb-m.a td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  .cb-m.a th{background:var(--dim-bg);color:var(--muted);font-weight:800;white-space:nowrap}
+  .cb-m.a td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .cb-m.a tr:last-child td{border-bottom:0}
+  .cb-steps{margin-top:8px;font-size:11.5px;color:var(--muted)}
+  .cb-steps summary{cursor:pointer;font-weight:700}
+  .cb-steps ol{margin:6px 0 0;padding-left:18px}
+  .cb-steps pre{margin:3px 0 6px;white-space:pre-wrap;word-break:break-all;background:var(--dim-bg);
+    border-radius:6px;padding:6px 8px;font-size:11px;color:var(--ink);max-height:160px;overflow:auto}
+  .cb-wait{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:12.5px;font-weight:700}
+  .cb-wait i{width:14px;height:14px;border-radius:50%;border:2px solid #cfe3e3;border-top-color:var(--teal);
+    animation:cbspin .8s linear infinite;flex:none}
+  @keyframes cbspin{to{transform:rotate(360deg)}}
+  .cb-hello{font-size:12.5px;color:var(--muted);line-height:1.65}
+  .cb-hello b{color:var(--teal-d)}
+  .cb-ex{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .cb-ex button{text-align:left;border:1px solid #cfe3e3;background:#fff;color:var(--teal-d);border-radius:10px;
+    padding:7px 10px;font-size:12.5px;font-weight:700;cursor:pointer}
+  .cb-ex button:hover{background:var(--soft)}
+  .cb-in{border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;align-items:flex-end;background:#fff}
+  .cb-in textarea{flex:1;resize:none;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:13px;
+    line-height:1.5;max-height:120px;min-height:40px;font-family:inherit}
+  .cb-in textarea:focus{outline:2px solid #bfdada;border-color:var(--teal)}
+  .cb-in button{border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight:800;font-size:13px;
+    padding:0 14px;height:40px;cursor:pointer}
+  .cb-in button:disabled{background:#b6c9cb;cursor:default}
+  .cb-ft{font-size:10.5px;color:var(--muted);padding:0 12px 8px;background:#fff;display:flex;justify-content:space-between;gap:8px}
+  @media (max-width:520px){.cb{right:8px;bottom:8px;width:calc(100vw - 16px);height:calc(100vh - 16px)}.cb-fab{right:14px;bottom:14px}}
+  @media print{.cb,.cb-fab{display:none !important}}
 </style>
 </head>
 <body>
@@ -661,6 +726,25 @@
 <div class="bm-back" id="bizModal" hidden>
   <div class="bm" id="bizModalBox" role="dialog" aria-modal="true" aria-labelledby="bmTitle"></div>
 </div>
+
+<!-- ---------------- 사업돋보기 도우미(챗봇) ---------------- -->
+<button type="button" class="cb-fab" id="cbFab" aria-controls="cbBox" title="자료에 대해 물어보세요">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H9l-4.5 3.6A.6.6 0 0 1 3.5 21V18H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Zm3 6.2a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm5 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Zm5 0a1.3 1.3 0 1 0 0 2.6 1.3 1.3 0 0 0 0-2.6Z"/></svg>
+  도우미에게 묻기
+</button>
+<section class="cb" id="cbBox" role="dialog" aria-label="사업돋보기 도우미">
+  <div class="cb-hd">
+    <h2>사업돋보기 도우미<small>지원사업·예산·공고·성과평가 자료를 찾아 답합니다</small></h2>
+    <button type="button" id="cbNew" title="대화를 비우고 새로 시작합니다">새 대화</button>
+    <button type="button" id="cbClose" aria-label="닫기">✕</button>
+  </div>
+  <div class="cb-body" id="cbBody" aria-live="polite"></div>
+  <form class="cb-in" id="cbForm">
+    <textarea id="cbQ" rows="1" placeholder="예: 2026년 중기부 창업 분야 세부사업 예산 상위 10개" aria-label="질문"></textarea>
+    <button type="submit" id="cbSend">보내기</button>
+  </form>
+  <div class="cb-ft"><span>AI 답변은 틀릴 수 있습니다. 중요한 수치는 표에서 한 번 더 확인하십시오.</span><span id="cbQuota"></span></div>
+</section>
 
 <script src="config.js"></script>
 <script>
@@ -1898,6 +1982,202 @@ $("#reset").addEventListener("click", () => {
   state.searchFields = DEFAULT_SEARCH_FIELDS();
   state.sort = DEFAULT_SORT[state.mode]; state.desc = true; state.page = 1;
   buildFilterPanel(); buildAllChipGroups(); buildSearchFieldChips(); search(true);
+});
+
+// ===================== 사업돋보기 도우미 (챗봇) =====================
+//  Edge Function biz-chat 에 로그인 토큰과 대화 기록을 보내면, 서버가 Claude 로 DB 를 조회해 답합니다.
+//  답은 줄마다 JSON 하나씩(NDJSON) 흘러옵니다: quota → status(조회 진행) … → answer → done.
+//  대화 기록은 이 창에만 있고(새로고침하면 사라짐), 서버 chat_log 에는 질문·답·조회한 SQL 이 남습니다.
+const CB = {hist: [], busy: false};
+const CB_EXAMPLES = [
+  "2026년 중소벤처기업부 창업 분야 세부사업을 예산 큰 순서로 10개 보여줘",
+  "수출바우처 사업의 2023~2026년 예산 추이는?",
+  "2026년 시도별 지자체 지원사업 수와 예산 합계를 알려줘",
+  "2026년도 성과평가에서 '개선필요' 등급을 받은 중기부 사업은?",
+];
+
+//  아주 작은 마크다운 → HTML (먼저 전부 이스케이프한 뒤 표·목록·굵게·코드·링크만 살립니다)
+function cbInline(s){
+  return s
+    .replace(/`([^`]+)`/g, "<code>$1</code>")
+    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+)/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
+}
+function cbTable(rows){
+  const cells = r => r.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map(c => c.trim());
+  const isSep = r => /^\s*\|(\s*:?-{2,}:?\s*\|)+\s*$/.test(r);
+  const isNum = c => /^[-+]?[\d,.]+\s*(백만원|억원|조원|천원|원|%|개|건|명)?$/.test(c);
+  const body = rows.filter(r => !isSep(r));
+  if(!body.length) return "";
+  const head = isSep(rows[1] || "") ? cells(body.shift()) : null;
+  return "<div class='cb-tw'><table>" +
+    (head ? "<thead><tr>" + head.map(c => "<th>" + cbInline(c) + "</th>").join("") + "</tr></thead>" : "") +
+    "<tbody>" + body.map(r => "<tr>" + cells(r).map(c =>
+      "<td" + (isNum(c) ? " class='n'" : "") + ">" + cbInline(c) + "</td>").join("") + "</tr>").join("") +
+    "</tbody></table></div>";
+}
+function cbMd(src){
+  const lines = esc(src).split("\n");
+  const LI = /^\s*([-*•]|\d+[.)])\s+/;
+  let html = "", para = [], i = 0;
+  const flush = () => { if(para.length){ html += "<p>" + para.map(cbInline).join("<br>") + "</p>"; para = []; } };
+  while(i < lines.length){
+    const l = lines[i];
+    let m;
+    if(/^\s*\|.*\|\s*$/.test(l)){
+      flush();
+      const rows = [];
+      while(i < lines.length && /^\s*\|.*\|\s*$/.test(lines[i])) rows.push(lines[i++]);
+      html += cbTable(rows);
+    }else if((m = l.match(/^\s*#{1,6}\s+(.*)$/))){
+      flush(); html += "<h4>" + cbInline(m[1]) + "</h4>"; i++;
+    }else if(LI.test(l)){
+      flush();
+      const tag = /^\s*\d+[.)]\s+/.test(l) ? "ol" : "ul";
+      const items = [];
+      while(i < lines.length && LI.test(lines[i])) items.push(lines[i++].replace(LI, ""));
+      html += "<" + tag + ">" + items.map(x => "<li>" + cbInline(x) + "</li>").join("") + "</" + tag + ">";
+    }else if(!l.trim()){
+      flush(); i++;
+    }else{
+      para.push(l); i++;
+    }
+  }
+  flush();
+  return html;
+}
+
+function cbAdd(cls, html){
+  const body = $("#cbBody");
+  const d = document.createElement("div");
+  d.className = "cb-m " + cls;
+  d.innerHTML = html;
+  body.appendChild(d);
+  body.scrollTop = body.scrollHeight;
+  return d;
+}
+function cbHello(){
+  $("#cbBody").innerHTML = "<div class='cb-hello'>안녕하세요. <b>사업돋보기 도우미</b>입니다.<br>" +
+    "세부사업·내역사업·공고·전부처 재정사업·성과평가 자료를 직접 조회해 답합니다. 연도·소관·분야를 함께 적으면 더 정확합니다." +
+    "<div class='cb-ex'>" + CB_EXAMPLES.map((q, i) => "<button type='button' data-i='" + i + "'>" + esc(q) + "</button>").join("") + "</div></div>";
+  $("#cbBody").querySelectorAll(".cb-ex button").forEach(b =>
+    b.addEventListener("click", () => cbAsk(CB_EXAMPLES[Number(b.dataset.i)])));
+}
+function cbOpen(){
+  document.body.classList.add("cb-open");
+  if(!$("#cbBody").children.length) cbHello();
+  setTimeout(() => $("#cbQ").focus(), 0);
+}
+function cbClose(){ document.body.classList.remove("cb-open"); }
+
+async function cbFetch(payload, retry){
+  const token = await freshToken();
+  const r = await fetch(CFG.url + "/functions/v1/biz-chat", {
+    method: "POST",
+    headers: {"apikey": CFG.key, "Authorization": "Bearer " + token, "Content-Type": "application/json"},
+    body: JSON.stringify(payload),
+  });
+  if(r.status === 401 && !retry){
+    SESSION.expires_at = 0;
+    return cbFetch(payload, true);
+  }
+  return r;
+}
+
+async function cbAsk(q){
+  q = String(q || "").trim();
+  if(!q || CB.busy) return;
+  CB.busy = true;
+  $("#cbSend").disabled = true;
+  $("#cbQ").value = ""; cbGrow();
+  const hello = $("#cbBody .cb-hello");
+  if(hello) hello.remove();
+
+  cbAdd("u", esc(q));
+  CB.hist.push({role: "user", content: q});
+  const box = cbAdd("a", "<div class='cb-wait'><i></i><span>질문을 살펴보는 중…</span></div>");
+  const steps = [];
+  let answer = "", ok = false, failed = false;
+
+  const handle = ev => {
+    if(ev.t === "quota" && ev.limit != null){
+      $("#cbQuota").textContent = "오늘 남은 질문 " + ev.left + "/" + ev.limit;
+    }else if(ev.t === "status"){
+      steps.push(ev);
+      const s = box.querySelector(".cb-wait span");
+      if(s) s.textContent = "🔎 " + ev.msg + " (" + steps.length + "번째 조회)";
+      $("#cbBody").scrollTop = $("#cbBody").scrollHeight;
+    }else if(ev.t === "answer"){
+      answer = ev.text || ""; ok = !!ev.ok;
+    }
+  };
+
+  try{
+    const r = await cbFetch({messages: CB.hist});
+    if(!r.ok){
+      const j = await r.json().catch(() => ({}));
+      if(j.quota && j.quota.limit != null) $("#cbQuota").textContent = "오늘 남은 질문 0/" + j.quota.limit;
+      throw new Error(j.error || ("도우미를 부르지 못했습니다 (" + r.status + ")"));
+    }
+    const reader = r.body.getReader();
+    const dec = new TextDecoder();
+    let buf = "";
+    for(;;){
+      const {value, done} = await reader.read();
+      if(done) break;
+      buf += dec.decode(value, {stream: true});
+      let k;
+      while((k = buf.indexOf("\n")) >= 0){
+        const line = buf.slice(0, k).trim();
+        buf = buf.slice(k + 1);
+        if(line){ try{ handle(JSON.parse(line)); }catch(e){} }
+      }
+    }
+    if(buf.trim()){ try{ handle(JSON.parse(buf)); }catch(e){} }
+    if(!answer) throw new Error("답을 받지 못했습니다(연결이 끊겼을 수 있습니다). 다시 물어 주십시오.");
+  }catch(e){
+    answer = e.message; failed = true;
+  }
+
+  if(failed){
+    box.classList.add("err");
+    box.textContent = answer;
+  }else{
+    box.innerHTML = cbMd(answer) + (steps.length
+      ? "<details class='cb-steps'><summary>조회한 자료 " + steps.length + "건 보기</summary><ol>" +
+        steps.map(s => "<li>" + esc(s.msg) + "<pre>" + esc(s.sql) + "</pre></li>").join("") + "</ol></details>"
+      : "");
+  }
+  if(ok) CB.hist.push({role: "assistant", content: answer});
+  else CB.hist.pop();                      // 실패한 질문은 다음 대화 맥락에서 뺍니다
+  $("#cbBody").scrollTop = Math.max(0, box.offsetTop - 60);
+  CB.busy = false;
+  $("#cbSend").disabled = false;
+  $("#cbQ").focus();
+}
+
+function cbGrow(){
+  const t = $("#cbQ");
+  t.style.height = "auto";
+  t.style.height = Math.min(t.scrollHeight, 120) + "px";
+}
+$("#cbFab").addEventListener("click", cbOpen);
+$("#cbClose").addEventListener("click", cbClose);
+$("#cbNew").addEventListener("click", () => {
+  if(CB.busy) return;
+  CB.hist = [];
+  $("#cbBody").innerHTML = "";
+  cbHello();
+  $("#cbQ").focus();
+});
+$("#cbForm").addEventListener("submit", e => { e.preventDefault(); cbAsk($("#cbQ").value); });
+$("#cbQ").addEventListener("input", cbGrow);
+$("#cbQ").addEventListener("keydown", e => {
+  if(e.key === "Enter" && !e.shiftKey && !e.isComposing){ e.preventDefault(); cbAsk($("#cbQ").value); }
+});
+document.addEventListener("keydown", e => {
+  if(e.key === "Escape" && document.body.classList.contains("cb-open") && !document.body.classList.contains("bm-open")) cbClose();
 });
 
 // ===================== 로그인 이후 시작 =====================
