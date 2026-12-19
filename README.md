@@ -27,7 +27,23 @@
 
 ## 사업돋보기 도우미 (챗봇)
 
-조회 화면 오른쪽 아래 **도우미에게 묻기** 단추로 엽니다. 질문하면 Claude 가 DB 를 직접 조회해 답하고,
+두 가지 판이 있습니다. **지금 쓰는 것은 ① claude.ai 판**입니다.
+
+### ① claude.ai 판 — 구독 사용량으로 (관리자 몇 명용, API 키 없음)
+
+- 페이지: claude.ai 아티팩트 「사업돋보기 도우미」 (원본 `artifact/biz-assistant.html`)
+- 답은 **보는 사람의 claude.ai 구독 사용량**으로 만들고, 자료는 보는 사람이 claude.ai 에 연결한
+  **Supabase 커넥터의 `execute_sql`** 로 조회합니다.
+- 조회는 언제나 `begin transaction read only; set local role authenticated; …; rollback;` 으로 감싸서
+  실행합니다 → 사이트 로그인 사용자와 같은 권한(RLS)·읽기 전용. 쓰기·여러 문장은 페이지와 DB 양쪽에서 막힙니다.
+- 쓰는 사람마다 필요한 것: claude.ai 로그인, 설정 → 커넥터에서 **Supabase 연결**(이 프로젝트에 접근할 수 있는 계정).
+  처음 질문할 때 Claude 사용·커넥터 사용 허락을 한 번 묻습니다.
+- 페이지를 고치면 claude.ai 에 다시 올려야 합니다(이 저장소 파일만 고쳐서는 바뀌지 않습니다).
+
+### ② 사이트 판 — API 키로 (팀 전체용, 지금은 꺼 둠)
+
+`config.js` 에 `chat: true` 를 넣으면 조회 화면 오른쪽 아래에 **도우미에게 묻기** 단추가 나타납니다
+(기본 `chat: false` — 단추 숨김). 질문하면 Claude 가 DB 를 직접 조회해 답하고,
 답 아래 "조회한 자료 보기"에 실제로 실행한 SQL 이 나옵니다.
 
 | 구성 | 위치 | 하는 일 |
@@ -40,8 +56,8 @@
 - 질문·답·실행한 SQL 은 `chat_log` 에 남습니다(사용자는 읽을 수 없고 관리자만 SQL Editor 로 봅니다).
 - 쓰기·여러 문장·비공개 테이블(`data_lock_*`, `auth.users` 등)은 DB 단에서 막힙니다.
 
-**처음 한 번 설정** — Supabase → Edge Functions → Secrets 에 `ANTHROPIC_API_KEY` 를 넣습니다.
-넣기 전에는 도우미가 "챗봇이 아직 설정되지 않았습니다" 라고 답합니다.
+**켜려면** — Supabase → Edge Functions → Secrets 에 `ANTHROPIC_API_KEY` 를 넣고, `config.js` 의 `chat` 을 `true` 로 바꿉니다.
+키를 넣기 전에는 도우미가 "챗봇이 아직 설정되지 않았습니다" 라고 답합니다.
 
 다시 배포할 때:
 

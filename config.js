@@ -11,4 +11,6 @@
 window.SUPA = {
   url: "https://ryrhtvaeutqejdekpari.supabase.co",
   key: "sb_publishable_DBRKg4svB4CBjiMptQTD2Q_ywYTTYIL",
+  //  사업돋보기 도우미(챗봇) 단추. Edge Function biz-chat 에 ANTHROPIC_API_KEY 를 넣은 뒤에만 true 로 바꾸십시오.
+  chat: false,
 };

@@ -429,8 +429,8 @@
     font-size:13.5px;font-weight:800;box-shadow:0 6px 18px rgba(0,74,82,.28)}
   .cb-fab:hover{filter:brightness(1.06)}
   .cb-fab svg{width:20px;height:20px}
-  .app.on ~ .cb-fab{display:flex}
-  body.cb-open .cb-fab{display:none}
+  body.cb-on .app.on ~ .cb-fab{display:flex}   /* config.js 에 chat: true 가 있을 때만 단추를 보입니다 */
+  body.cb-open .cb-fab{display:none !important}
   .cb{position:fixed;right:24px;bottom:24px;z-index:56;width:min(440px,calc(100vw - 32px));
     height:min(680px,calc(100vh - 48px));background:#fff;border:1px solid var(--line);border-radius:14px;
     box-shadow:0 12px 36px rgba(15,23,42,.22);display:none;flex-direction:column;overflow:hidden}
@@ -2162,6 +2162,7 @@ function cbGrow(){
   t.style.height = "auto";
   t.style.height = Math.min(t.scrollHeight, 120) + "px";
 }
+if(CFG.chat === true) document.body.classList.add("cb-on");   // 기본은 꺼 둠(API 키 필요)
 $("#cbFab").addEventListener("click", cbOpen);
 $("#cbClose").addEventListener("click", cbClose);
 $("#cbNew").addEventListener("click", () => {
