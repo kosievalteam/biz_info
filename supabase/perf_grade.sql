@@ -16,6 +16,8 @@
 --    평가등급_연계·평가자료연도·평가보고서·평가보고서키 로, 모든 평가를 평가이력 [{y,g,p,k}] 로 붙입니다.
 --    (sebu_search 는 chugyeong_date.sql 판, naeyeok_search 는 eval_report.sql 판에서 ev 만 바꾼 것입니다.)
 --  · 실행 순서: … → eval_report.sql → chugyeong_date.sql → 이 파일. 다시 실행해도 됩니다.
+--  · 2026년도 평가 보고서(HWP 142개)는 docs 버킷 perf/<md5(보고서) 앞 16자>.hwp 로 올리고 perf_doc 에 적었습니다
+--    (2026-12-19). 올릴 때만 정해 둔 이름 142개에 한해 새로 올리기를 허용하는 임시 정책을 열었다가 바로 지웠습니다.
 -- =====================================================================
 
 create or replace function public.perf_nk(s text)
