@@ -22,10 +22,16 @@
 --           '재구성'        = 둘이 다름 → 추경 = 2026 본예산 + (전년추경 - 전년본예산)  (증감이 있으면 '추정')
 --     2026 세부사업과 짝이 없는 2027 기금 사업(통폐합 등)은 2027 사업명 그대로 한 줄('2027 구조')로 넣습니다.
 --
---  · 구분: '예산' | '기금'     · 출처: '열린재정(국회확정)' | '2027 예산서(전년추경)' | '2027 예산서(2027 구조)'
---  · 추경_2027예산서(예산 행): 같은 사업의 2027 예산서 전년추경 — 두 자료 대조용(범위가 같은 경우만)
+--  ③ 기금 보완 — 열린재정 Open API 월별 집행현황(2026-10)의 예산액(추경 반영)이 있는 기금 사업은
+--     그 값으로 추경을 채우거나 바꿉니다(chugyeong_central_fund_exec). 2027 예산서에 짝이 없던
+--     통폐합·폐지 사업(중기부 정책자금 등)과 '재구성' 추정값을 실제 값으로 대체합니다.
+--
+--  · 구분: '예산' | '기금'
+--  · 출처: '열린재정(국회확정)' | '2027 예산서(전년추경)' | '2027 예산서(2027 구조)' | '열린재정(기금 월별집행 2026.10)'
+--  · 추경_2027예산서: 예산 행은 같은 사업의 2027 예산서 전년추경(대조용, 범위가 같은 경우만),
+--                    ③으로 바뀐 기금 행은 바뀌기 전 2027 예산서 기준 값
 --  · 중기지원목록: 2026 중앙부처 중소기업 지원사업 목록(biz)에 같은 소관·이름이 있는 사업
---  · 다시 실행해도 됩니다(테이블을 새로 만들어 다시 채움). all_biz·all_biz_confirm·biz·chugyeong_central_semok 은 읽기만 합니다.
+--  · 다시 실행해도 됩니다(테이블을 새로 만들어 다시 채움). all_biz·all_biz_confirm·biz·chugyeong_central_semok·chugyeong_central_fund_exec 은 읽기만 합니다.
 -- =====================================================================
 
 -- 이 테이블에 기대는 뷰(biz_chugyeong_central·biz_chugyeong_all)도 함께 지워지므로,
@@ -206,6 +212,24 @@ select 2026, '기금', '2027 예산서(2027 구조)', a."소관", coalesce(f."�
   left join lateral (select c."회계" from public.all_biz_confirm c where c."정부안id" = a.id limit 1) f on true
  where a.id not in (select _m.a from _m)
    and coalesce(f."회계" ~ '기금', not exists (select 1 from _o o where o.sk = a.sk and o.uk = a.uk));
+
+-- ③ 기금 추경을 열린재정 월별 집행현황(2026-10) 예산액으로 채우거나 바꾼다.
+--    2027 예산서에 짝이 없던 기금 사업(통폐합·폐지)과 '재구성' 추정값을 실제 값으로 대체한다.
+--    먼저 supabase/chugyeong_central_fund_exec.sql 을 실행해 둘 것.
+update public.central_chugyeong c
+   set "추경_2027예산서" = c."추경",
+       "본예산"   = coalesce(f."본예산_원" / 1e6, c."본예산"),
+       "추경"     = f."예산액_원" / 1e6,
+       "추경증감" = f."예산액_원" / 1e6 - coalesce(f."본예산_원" / 1e6, c."본예산"),
+       "추경변경" = f."예산액_원" / 1e6 <> coalesce(f."본예산_원" / 1e6, c."본예산"),
+       "출처"     = '열린재정(기금 월별집행 2026.10)',
+       "비고"     = concat_ws(' / ', nullif(c."비고", ''),
+                     '추경: 열린재정 월별 집행현황 2026-10 예산액(기금운용계획 변경 반영)')
+  from public.chugyeong_central_fund_exec f
+ where c."구분" = '기금' and c."출처" = '2027 예산서(전년추경)'
+   and f.year = c.year and f."회계명" = c."회계"
+   and regexp_replace(replace(lower(f."세부사업명"), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g')
+     = regexp_replace(replace(lower(c."세부사업명"), '㎓', 'ghz'), '[^0-9a-z가-힣]', '', 'g');
 
 -- 2026 중앙부처 중소기업 지원사업 목록(biz) 표시: 같은 소관 + 같은 이름(정규화)
 update public.central_chugyeong c
