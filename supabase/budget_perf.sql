@@ -87,3 +87,35 @@ select s.year, s.소관, s.세부사업명, d.상태, d.지표수,
        s.예산서키
 from s join public.budget_perf_doc d on d.예산서키 = s.예산서키
 left join public.budget_perf_indicator i on i.예산서키 = s.예산서키;
+
+-- 세부사업 상세 화면용: 같은 소관·세부사업명(띄어쓰기·기호 무시)의 예산서별 성과지표.
+--  2023~2026 = biz 의 예산서키, 2027 = 2026년 central_chugyeong 짝(allbiz_2027_id)의 정부안 예산서.
+--  반환: [{y, key, st, inds:[{n, name, unit, vals, formula, basis, src, w, area}]}] (연도 내림차순)
+create or replace function public.budget_perf_for(p_somewon text, p_sebu text)
+returns jsonb language sql stable security invoker set search_path = '' as $$
+  with k as (select regexp_replace(lower(p_sebu), '[^0-9a-z가-힣]', '', 'g') as nk),
+  keys as (
+    select distinct b.예산서키 as key
+    from public.biz b, k
+    where b.gubun = '중앙부처' and b.소관 = p_somewon and b.예산서키 is not null
+      and regexp_replace(lower(b.세부사업명), '[^0-9a-z가-힣]', '', 'g') = k.nk
+    union
+    select x.key from (
+      select a.예산서키 as key, row_number() over (order by (c.소관 = p_somewon) desc) as rn
+      from public.central_chugyeong c join public.all_biz a on a.id = c.allbiz_2027_id, k
+      where c.year = 2026 and a.예산서키 is not null
+        and regexp_replace(lower(c.세부사업명), '[^0-9a-z가-힣]', '', 'g') = k.nk
+    ) x where x.rn = 1
+  )
+  select coalesce(jsonb_agg(d order by (d->>'y')::int desc), '[]'::jsonb) from (
+    select jsonb_build_object('y', pd.year, 'key', pd.예산서키, 'st', pd.상태,
+      'inds', coalesce((select jsonb_agg(jsonb_build_object('n', i.순번, 'name', i.지표명, 'unit', i.단위, 'vals', i.값,
+                         'formula', i.측정산식, 'basis', i.목표치근거, 'src', i.자료수집, 'w', i.가중치, 'area', i.성과분야)
+                        order by i.순번)
+                       from public.budget_perf_indicator i where i.예산서키 = pd.예산서키), '[]'::jsonb)) as d
+    from public.budget_perf_doc pd join keys on keys.key = pd.예산서키
+    where pd.상태 <> '영역없음'
+  ) s
+$$;
+revoke all on function public.budget_perf_for(text, text) from public, anon;
+grant execute on function public.budget_perf_for(text, text) to authenticated;

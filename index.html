@@ -410,6 +410,18 @@
   .grade.bad{background:#fdf1e7;color:var(--warn);border-color:#f3d2b3}
   .bm-eval-now{background:var(--soft)}
   .bm-note{font-size:12px;color:var(--muted);padding:10px 2px}
+  .bm-pf-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+  .bm-pf-tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 12px;font-size:12px;
+    font-weight:700;color:var(--ink);cursor:pointer}
+  .bm-pf-tabs button small{color:var(--muted);font-weight:600}
+  .bm-pf-tabs button.on{background:var(--soft);border-color:#bfdada;color:var(--teal-d)}
+  .bm-pf-ind{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:10px}
+  .bm-pf-ind .nm{font-size:13px;font-weight:800;color:var(--navy);margin-bottom:8px;line-height:1.5}
+  .bm-pf-ind .nm small{color:var(--muted);font-weight:600}
+  .bm-pf-ind .no{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:999px;background:var(--soft);
+    color:var(--teal-d);font-size:11px;text-align:center;margin-right:6px}
+  .bm-pf-ind .bm-list{max-height:none;margin-bottom:8px}
+  .bm-pf-ind .bm-list td.num,.bm-pf-ind .bm-list th.num{text-align:right;white-space:nowrap}
   .bm-foot{font-size:11.5px;color:var(--muted);margin-top:16px;line-height:1.6}
   body.bm-open{overflow:hidden}
   @media print{
@@ -1546,7 +1558,7 @@ function renderAll(){ buildKpis(); renderRows(); renderPager(); }
 //  이름으로 불러 **이름이 똑같은 줄만** 화면에서 고릅니다. 사업은 (연도·구분·소관·세부사업명)으로 갈립니다
 //  — biz_sebu 뷰의 GROUP BY 와 같습니다.
 //  비어 있는 항목은 그리지 않습니다(빈칸 = 자료 없음, 표와 같은 뜻).
-const BM = {stack: [], seq: 0};
+const BM = {stack: [], seq: 0, pfSeq: 0};
 const BM_LIMIT = 500;
 
 function bmKeyOf(r){
@@ -1600,6 +1612,12 @@ function bmEvalMerge(list, rows){
                                       report: r["평가보고서"] || "", docKey: r["평가보고서키"] || ""});
   });
   return Object.values(seen).sort((a, b) => b.year - a.year);
+}
+//  예산사업설명서 성과지표 — 세부사업 단위(같은 소관·세부사업명의 연도별 예산서). supabase/budget_perf.sql
+async function bmFetchPerf(k){
+  if(k.gubun !== "중앙부처") return [];
+  const res = await rpc("budget_perf_for", {p_somewon: k.somewon, p_sebu: k.sebu});
+  return Array.isArray(res) ? res : [];
 }
 async function bmFetchGonggo(k, byNae){
   const res = await rpc("gonggo_search", bmArgs(k, k.sebu, {p_sort: "공고일", p_desc: true, p_unlinked: false}));
@@ -1779,6 +1797,49 @@ function bmEvalSec(d, r, title){
     "평가는 전년도 사업을 대상으로 합니다(예: 2026년도 평가 = 2025년 사업).</div>");
 }
 
+//  성과지표 칸 — 예산서 연도마다 버튼 하나, 누르면 그 예산서의 지표 표로 바꿉니다(다시 받지 않음).
+//  기본은 보고 있는 사업 연도의 예산서이고, 없으면 가장 최근 예산서입니다.
+function bmPerfSec(d, r, title){
+  if(r.gubun !== "중앙부처") return "";
+  const docs = d.perf;
+  if(docs === null) return bmSec(title, "<div class='bm-note'>성과지표를 받지 못했습니다.</div>");
+  if(!docs || !docs.length) return bmSec(title, "<div class='bm-note'>이 사업의 예산사업설명서에서 성과지표를 찾지 못했습니다" +
+    " (기금 사업설명서 서식에는 성과지표 항목이 없습니다).</div>");
+  const sel = (docs.find(x => String(x.y) === String(r.year)) || docs[0]).y;
+  const lab = y => Number(y) >= 2027 ? y + "년 정부안 예산서" : y + "년 예산서";
+  const id = "pf" + (++BM.pfSeq);
+  const tabs = docs.map(x => "<button type='button' class='" + (x.y === sel ? "on" : "") + "' data-y='" + x.y + "'" +
+    " onclick=\"bmPerfTab('" + id + "'," + x.y + ")\">" + esc(lab(x.y)) +
+    " <small>" + (x.inds.length ? x.inds.length + "개" : "없음") + "</small></button>").join("");
+  const panes = docs.map(x => "<div class='bm-pf-pane' data-y='" + x.y + "'" + (x.y === sel ? "" : " hidden") + ">" +
+    (x.inds.length ? x.inds.map(bmPerfInd).join("")
+                   : "<div class='bm-note'>이 예산서에는 성과지표가 없습니다(신규사업·성과관리 비대상 등).</div>") + "</div>").join("");
+  return bmSec(title,
+    "<div class='bm-pf' id='" + id + "'><div class='bm-pf-tabs'>" + tabs + "</div>" + panes + "</div>" +
+    "<div class='bm-note'>예산사업설명서 '사업효과'의 성과지표를 옮겨 적은 것입니다. 예산서마다 그해까지의 목표와 " +
+    "그 전 해까지의 실적이 들어 있어, 가장 최근 실적은 다음 연도 예산서에서 볼 수 있습니다.</div>");
+}
+function bmPerfInd(x){
+  const vals = x.vals || {};
+  const ys = Object.keys(vals).filter(y => /^\d{4}$/.test(y)).sort();
+  const labs = ["목표", "실적", "달성도"].filter(l => ys.some(y => bmHas(vals[y] && vals[y][l])));
+  const tbl = ys.length && labs.length
+    ? "<div class='bm-list'><table><thead><tr><th>구분</th>" + ys.map(y => "<th class='num'>" + y + "</th>").join("") + "</tr></thead><tbody>" +
+      labs.map(l => "<tr><td>" + l + "</td>" + ys.map(y => "<td class='num'>" + esc((vals[y] && vals[y][l]) || "") + "</td>").join("") + "</tr>").join("") +
+      "</tbody></table></div>"
+    : "<div class='bm-note'>연도별 목표·실적이 적혀 있지 않습니다.</div>";
+  const meta = bmDl([bmI("측정산식", x.formula, true), bmI("목표치 근거", x.basis, true), bmI("자료수집", x.src, true),
+                     bmI("가중치", x.w), bmI("성과분야", x.area)]);
+  return "<div class='bm-pf-ind'><div class='nm'><span class='no'>" + x.n + "</span>" + esc(x.name) +
+    (bmHas(x.unit) ? " <small>(" + esc(x.unit) + ")</small>" : "") + "</div>" + tbl + meta + "</div>";
+}
+function bmPerfTab(id, y){
+  const box = document.getElementById(id);
+  if(!box) return;
+  box.querySelectorAll(".bm-pf-tabs button").forEach(b => b.classList.toggle("on", b.dataset.y === String(y)));
+  box.querySelectorAll(".bm-pf-pane").forEach(p => { if(p.dataset.y === String(y)) p.removeAttribute("hidden"); else p.setAttribute("hidden", ""); });
+}
+
 function bmSebuBody(d){
   const r = d.row, local = r.gubun === "지자체";
   const kp = bmKpis([
@@ -1793,6 +1854,7 @@ function bmSebuBody(d){
     bmSec("사업 개요", bmDl(bmSebuItems(r))) +
     bmSec("사업 내용", bmDl(bmSebuText(r))) +
     bmEvalSec(d, r, "성과평가 결과") +
+    bmPerfSec(d, r, "성과지표 (예산사업설명서)") +
     bmListSec("내역사업", d.naeList, bmNaeTable(d.naeList || [], local)) +
     bmListSec("연계 공고", d.gonggo, bmGonggoTable(d.gonggo || [], true));
 }
@@ -1833,6 +1895,7 @@ function bmNaeBody(d){
     bmSec("예산", calc) +
     bmSec("상위 세부사업", parent) +
     bmEvalSec(d, r, "성과평가 결과 (세부사업 단위)") +
+    bmPerfSec(d, r, "성과지표 (예산사업설명서, 세부사업 단위)") +
     bmListSec("연계 공고", d.gonggo, bmGonggoTable(d.gonggo || [], false));
 }
 
@@ -1858,15 +1921,15 @@ async function bmRender(entry){
   if(entry.data) return;                       // ← 이전으로 돌아온 화면은 다시 받지 않습니다
   try{
     const soft = p => p.catch(() => null);     // 목록 하나가 실패해도 본문은 보여 줍니다
-    let row, naeList = [], gonggo, evals;
+    let row, naeList = [], gonggo, evals, perf;
     if(entry.kind === "sebu"){
-      [row, naeList, gonggo, evals] = await Promise.all([
-        entry.row ? entry.row : bmFetchSebu(k), soft(bmFetchNaeList(k)), soft(bmFetchGonggo(k, false)), soft(bmFetchEval(k))]);
+      [row, naeList, gonggo, evals, perf] = await Promise.all([
+        entry.row ? entry.row : bmFetchSebu(k), soft(bmFetchNaeList(k)), soft(bmFetchGonggo(k, false)), soft(bmFetchEval(k)), soft(bmFetchPerf(k))]);
     }else{
-      [row, gonggo, evals] = await Promise.all([entry.row ? entry.row : bmFetchNae(k), soft(bmFetchGonggo(k, true)), soft(bmFetchEval(k))]);
+      [row, gonggo, evals, perf] = await Promise.all([entry.row ? entry.row : bmFetchNae(k), soft(bmFetchGonggo(k, true)), soft(bmFetchEval(k)), soft(bmFetchPerf(k))]);
     }
     if(my !== BM.seq) return;
-    entry.data = {row: row || Object.assign({}, entry.src), missing: !row, naeList, gonggo, evals};
+    entry.data = {row: row || Object.assign({}, entry.src), missing: !row, naeList, gonggo, evals, perf};
     paint();
   }catch(e){
     if(my !== BM.seq) return;
