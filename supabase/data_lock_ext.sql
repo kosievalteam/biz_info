@@ -12,6 +12,7 @@
 --   - 구조 변경·삭제 가드는 public.data_lock_tables 에 등록된 모든 테이블을 지킵니다.
 --     앞으로 테이블을 더 잠글 때는 data_lock_tables·data_lock_frozen 에 넣고
 --     lock_ext_guard / lock_ext_truncate 트리거만 달면 됩니다(이 이벤트 트리거가 생기기 전 순서로).
+--     ※ 이후 잠근 테이블(central_chugyeong)은 lock_v3_* 트리거를 씁니다: data_lock_v3.sql
 --
 --  잠금 해제(정말 필요할 때만, SQL Editor 에서):
 --    drop event trigger lock_ext_ddl;
