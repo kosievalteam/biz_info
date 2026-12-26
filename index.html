@@ -1607,7 +1607,9 @@ function bmEvalMerge(list, rows){
     if(!r) return;
     let h = r["평가이력"];
     if(typeof h === "string"){ try{ h = JSON.parse(h); }catch(_){ h = null; } }
-    (Array.isArray(h) ? h : []).forEach(x => add({year: x.y, grade: x.g, report: x.p || "", docKey: x.k || ""}));
+    //  s: '추이' = 성과평가 등급 추이 자료(2019~2026년도, 보고서 없음, a = 그해 평가 분야). supabase/perf_trend_link.sql
+    (Array.isArray(h) ? h : []).forEach(x => add({year: x.y, grade: x.g, report: x.p || "", docKey: x.k || "",
+                                                  area: x.a || "", trend: x.s === "추이"}));
     if(bmHas(r["평가등급_연계"])) add({year: r["평가자료연도"], grade: r["평가등급_연계"],
                                       report: r["평가보고서"] || "", docKey: r["평가보고서키"] || ""});
   });
@@ -1785,7 +1787,7 @@ function bmEvalSec(d, r, title){
   if(!list.length) return bmSec(title, "<div class='bm-note'>이 사업의 성과평가 결과가 없습니다.</div>");
   const rows = list.slice().sort((a, b) => Number(b.year) - Number(a.year)).map(e => {
     const parts = String(e.report).split("/");
-    const file = parts.pop(), area = parts.pop() || "";
+    const file = e.trend ? "(등급 추이 자료 · 보고서 없음)" : parts.pop(), area = e.area || (e.trend ? "" : parts.pop() || "");
     return "<tr><td>" + (Number(e.year) + 1) + "년도 평가</td><td>" + bmGrade(e.grade) + "</td>" +
       "<td class='sub'>" + esc(area) + "</td><td class='sub'>" + esc(file) +
       (e.docKey ? fileIcon(e.docKey, e.report, "평가 보고서 내려받기") : "") + "</td></tr>";
@@ -1794,7 +1796,9 @@ function bmEvalSec(d, r, title){
     "<div class='bm-list'><table><thead><tr><th>평가 연도</th><th>평가등급</th><th>평가 분야</th><th>평가 보고서</th></tr></thead>" +
     "<tbody>" + rows + "</tbody></table></div>" +
     "<div class='bm-note'>세부사업 단위 결과라 같은 사업이면 사업 연도와 관계없이 모두 보여 줍니다. " +
-    "평가는 전년도 사업을 대상으로 합니다(예: 2026년도 평가 = 2025년 사업).</div>");
+    "평가는 전년도 사업을 대상으로 합니다(예: 2026년도 평가 = 2025년 사업)." +
+    (list.some(e => e.trend) ? " '보고서 없음' 줄은 개선필요 이력이 있는 사업의 등급 추이 자료(2019~2026년도)에서 왔습니다" +
+      "(2021년도까지의 '미흡'은 지금의 '개선필요'에 해당)." : "") + "</div>");
 }
 
 //  성과지표 칸 — 예산서 연도마다 버튼 하나, 누르면 그 예산서의 지표 표로 바꿉니다(다시 받지 않음).

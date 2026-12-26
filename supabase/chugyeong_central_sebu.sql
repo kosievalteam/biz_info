@@ -83,6 +83,7 @@ revoke all on public.biz_chugyeong_all from anon, authenticated;
 grant select on public.biz_chugyeong_all to authenticated;
 
 -- 세부사업 검색: 기존과 같고, 추경 열을 지자체·중앙부처 모두에 붙입니다(+ 추경정부안·추경출처).
+-- ※ 2026-12-26: sebu_search 최신 판은 supabase/perf_trend_link.sql 입니다(평가이력에 등급 추이 자료 추가).
 create or replace function public.sebu_search(
   p_years integer[] default null, p_gubun text default null, p_somewon text[] default null,
   p_sector text[] default null, p_q text default null,

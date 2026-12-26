@@ -163,6 +163,7 @@ begin
 end;
 $function$;
 
+-- ※ 2026-12-26: naeyeok_search 최신 판은 supabase/perf_trend_link.sql 입니다(평가이력에 등급 추이 자료 추가).
 create or replace function public.naeyeok_search(
   p_years integer[] default null, p_gubun text default null, p_somewon text[] default null,
   p_sector text[] default null, p_naesector text[] default null, p_q text default null,
