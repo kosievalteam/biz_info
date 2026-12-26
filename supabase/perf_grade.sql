@@ -82,6 +82,8 @@ create index perf_link_k on public.perf_link (year, "소관", "세부사업명")
 revoke all on public.perf_link from anon, authenticated;
 grant select on public.perf_link to authenticated;
 
+-- ※ 2026-12-19: sebu_search 최신 판은 supabase/chugyeong_central_sebu.sql 입니다(중앙부처 당해년도 추경 연결,
+--    biz_chugyeong → biz_chugyeong_all). 이 파일을 다시 실행할 때는 그 파일도 이어서 실행하십시오.
 create or replace function public.sebu_search(
   p_years integer[] default null, p_gubun text default null, p_somewon text[] default null,
   p_sector text[] default null, p_q text default null,
