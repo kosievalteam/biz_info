@@ -79,3 +79,8 @@ insert into public.data_lock_frozen(tbl, key)
 select 'biz', b.id::text from public.biz b
  where b.year = 2022 and b.gubun = '중앙부처' and b."비고" like '2022년 사업설명자료 미확보%'
 on conflict do nothing;
+
+-- 4) 지자체 2022 목록('2022년_지자체' 시트, 1,256개, 금액=세부사업 지방비 백만원)도 biz_list_src 에 넣었습니다(gubun 지자체, 회계 없음).
+--    biz 2022 지자체(세부 1,183개)와 대조: biz 사업은 모두 목록에 있음, 목록에만 있는 사업 73개(지방비 218,254백만원).
+--    금액: 997개 세부예산과 같음, 135개는 목록=지방비·biz 세부예산=국비+지방비(정의 차이), 40개는 어느 쪽과도 다름
+--    (28개는 biz 내역 합계가 세부예산보다 작음, 9개는 biz 에 국비가 나뉘어 있지 않음).
