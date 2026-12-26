@@ -1,0 +1,75 @@
+-- =====================================================================
+--  중앙부처 2022년 지원사업: 빠진 세부사업 보완 (2026-12-26, DB 적용 완료)
+--
+--  biz 에는 2022년 중앙부처 자료(세부 334개·내역 577행, 예산서 사업설명자료 기준)가 이미 있었습니다.
+--  공식 목록 _2019년-2026년_중소기업지원사업(중앙부처, 지자체).xlsx 의 '2022년_중앙부처' 시트(세부 341개)와 대조하니
+--  7개가 빠져 있었습니다. 2022년 사업설명자료(budget_sme)에 없는 사업들이라 그동안 들어가지 않았습니다.
+--    재난안전산업육성지원(R&D) · 농식품기술융합창의인재양성(R&D) · 에너지진단보조 · 산업혁신기반구축(R&D) ·
+--    사업장미세먼지관리사업 · 생활주변미세먼지관리사업 · 미세먼지사각지대해소및관리실증화기술개발사업(R&D)
+--  나머지 334개는 사업명·예산이 목록과 모두 같습니다.
+--
+--  1) 목록 원자료 표 public.biz_list_src: 시트를 그대로 넣었습니다(연번·소관약칭·회계·세부분야·세부사업명·세부예산 백만원).
+--     적재문은 이 파일에 없습니다(자료는 DB 에만).
+--  2) 빠진 7개를 biz 에 새 행으로 추가(잠금 이후 추가라 지우고 다시 넣을 수 있습니다).
+--     · 사업명·분야·예산: 목록. 회계명·프로그램·단위사업: 열린재정(central_sebu_budget 2022, 국회확정이 목록 예산과 같음).
+--     · 내역사업이 따로 없어 내역사업명·내역분야·내역예산은 세부사업과 같게 둡니다.
+--     · 비고에 '2022년 사업설명자료 미확보…' 를 적어 둡니다. 예산서 파일이 없어 📄 는 없습니다.
+--  결과: 2022년 중앙부처 세부 341개, 내역 584행, 예산 합계 37,443,893.8백만원(목록 합계와 같음).
+-- =====================================================================
+
+create table if not exists public.biz_list_src (
+  id bigserial primary key,
+  year integer not null,
+  gubun text not null,
+  "연번" integer,
+  "소관약칭" text,
+  "회계" text,
+  "세부분야" text,
+  "세부사업명" text not null,
+  "세부예산" numeric,
+  "원파일" text,
+  loaded_at timestamptz not null default now(),
+  unique (year, gubun, "연번")
+);
+comment on table public.biz_list_src is '중소기업 지원사업 목록 원자료(시트 그대로). 2022년 중앙부처는 세부사업 단위만 있음. 예산 백만원. 원파일: _2019년-2026년_중소기업지원사업(중앙부처, 지자체).xlsx';
+alter table public.biz_list_src enable row level security;
+drop policy if exists biz_list_src_read on public.biz_list_src;
+create policy biz_list_src_read on public.biz_list_src for select to authenticated using (true);
+revoke all on public.biz_list_src from anon, authenticated;
+grant select on public.biz_list_src to authenticated;
+
+-- 이름 비교용(띄어쓰기·가운뎃점 등 제거)과 소관 약칭 → biz 부처명(현재 이름). 쓰고 나서 지웁니다.
+create or replace function public._nk0(s text) returns text language sql immutable as $$
+  select regexp_replace(replace(replace(replace(coalesce(s, ''), E'\n', ''), '‧', '·'), '∙', '·'),
+                        '[[:space:]·ㆍ･()\[\]/,.\-]', '', 'g') $$;
+create or replace function public._so_full(s text) returns text language sql immutable as $$
+  select case s when '고용부' then '고용노동부' when '과기부' then '과학기술정보통신부' when '국토부' then '국토교통부'
+    when '금융위' then '금융위원회' when '농식품부' then '농림축산식품부' when '문체부' then '문화체육관광부'
+    when '방사청' then '방위사업청' when '방통위' then '방송미디어통신위원회' when '산업부' then '산업통상부'
+    when '식약처' then '식품의약품안전처' when '중기부' then '중소벤처기업부' when '특허청' then '지식재산처'
+    when '해수부' then '해양수산부' when '행안부' then '행정안전부' when '환경부' then '기후에너지환경부'
+    when '기재부' then '기획재정부' else s end $$;
+
+with miss as (
+  select l.* from public.biz_list_src l
+   where l.year = 2022 and l.gubun = '중앙부처'
+     and not exists (select 1 from public.biz b where b.year = 2022 and b.gubun = '중앙부처'
+                       and public._nk0(b."세부사업명") = public._nk0(l."세부사업명"))
+), c as (
+  select distinct on (public._nk0("세부사업명")) public._nk0("세부사업명") k, "회계명", "프로그램명", "단위사업명"
+    from public.central_sebu_budget where "회계연도" = 2022
+   order by public._nk0("세부사업명"), "국회확정" desc nulls last
+)
+insert into public.biz (year, gubun, "소관", "회계명", "세부분야", "세부사업명", "세부예산",
+                        "내역분야", "내역사업명", "내역예산", "프로그램", "단위사업", "비고")
+select 2022, '중앙부처', public._so_full(m."소관약칭"),
+       coalesce(c."회계명", case m."회계" when '일반' then '일반회계' when '특별' then '특별회계' when '기금' then '기금' end),
+       m."세부분야", m."세부사업명", m."세부예산",
+       m."세부분야", m."세부사업명", m."세부예산", c."프로그램명", c."단위사업명",
+       '2022년 사업설명자료 미확보: 사업명·분야·예산은 2022년 현황조사 목록, 회계·프로그램·단위사업은 열린재정 기준'
+  from miss m left join c on c.k = public._nk0(m."세부사업명")
+ order by m."연번";
+
+refresh materialized view public.perf_link;
+drop function public._so_full(text);
+drop function public._nk0(text);
