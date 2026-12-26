@@ -8,7 +8,8 @@
 --      그 사업 행에 perf_link(평가 보고서 기반 perf_grade)로 이미 있는 평가 연도는 넣지 않습니다
 --      → 2024~2026년도는 보고서 등급이 우선, 2019~2023년도(와 보고서에 없던 연도)만 추이 자료에서 옵니다.
 --  · sebu_search · naeyeok_search: "평가이력" JSON 에 추이 등급을 더합니다({y, g, a: 분야, s: '추이'}).
---      표의 평가등급 칸(평가등급_연계)은 그대로 perf_link 만 씁니다.
+--      표의 평가등급 칸(평가등급_연계)은 이 파일에서는 perf_link 만 씁니다. 그 뒤 supabase/perf_trend_table.sql 이
+--      두 함수의 표용 평가에도 추이 등급을 더했습니다(DB 최신 판 = 이 파일 + perf_trend_table.sql).
 --      sebu_search 는 chugyeong_central_sebu.sql 판, naeyeok_search 는 perf_grade.sql 판에서 평가이력(h)만 바꾼 것입니다.
 --  · 수정 잠금(2026-12-26, supabase/data_lock_v3_perf_trend_link.sql): REFRESH · ALTER · DROP 이 막혀 있습니다.
 --    biz 에 새 연도 행이 들어와 다시 계산하려면 그 파일의 푸는 방법을 따르십시오.
