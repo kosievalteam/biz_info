@@ -1563,11 +1563,15 @@ const BM_LIMIT = 500;
 
 function bmKeyOf(r){
   return {year: r.year, gubun: r.gubun || null, somewon: r["소관"], sebu: r["세부사업명"],
+          amt: r["세부예산"] == null ? null : r["세부예산"],
           nae: r["내역사업명"] || null, id: r.id || null};
 }
+//  같은 소관·이름의 세부사업이 둘일 때(예: 2025 경기 중소기업운전자금지원)는 세부예산으로 구분합니다
+//  (supabase/biz_sebu_split.sql). 세부예산을 모르는 쪽이 있으면 이름만 봅니다.
 function bmSameSebu(a, k){
   return String(a.year) === String(k.year) && a["소관"] === k.somewon && a["세부사업명"] === k.sebu
-      && (!k.gubun || !a.gubun || a.gubun === k.gubun);
+      && (!k.gubun || !a.gubun || a.gubun === k.gubun)
+      && (k.amt == null || a["세부예산"] == null || Number(a["세부예산"]) === Number(k.amt));
 }
 function bmArgs(k, q, extra){
   return Object.assign({
