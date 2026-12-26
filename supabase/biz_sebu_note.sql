@@ -33,6 +33,12 @@ insert into public.biz_sebu_note (year, gubun, "소관", "세부사업명", "비
   '국비 누락 추정: 국비 약 13,600백만원이 지방비로 적혀 있음(지역사랑상품권발행지원의 국비로 보임). 근거: 2022년 현황조사 목록 지방비 8,771백만원, 2026년 지방재정365 지역사랑상품권 국비 비율 85%')
 on conflict (year, gubun, "소관", "세부사업명") do update set "비고" = excluded."비고", loaded_at = now();
 
+-- 추가(2026-12-26): 국비 누락 가능성이 높은 1개
+insert into public.biz_sebu_note (year, gubun, "소관", "세부사업명", "비고") values
+ (2022, '지자체', '서울', '(예비)사회적기업지원(일자리창출)',
+  '국비 누락 추정(가능성 높음, 확실하지 않음): 세부예산 8,284백만원 중 국비 약 4,793백만원(58%)이 지방비로 적혀 있거나 빠져 있음(biz 국비 0). 근거: 2022년 현황조사 목록 지방비 3,492백만원, 2026년 지방재정365 국비 비율 80%(비율 차이 있음)')
+on conflict (year, gubun, "소관", "세부사업명") do update set "비고" = excluded."비고", loaded_at = now();
+
 create or replace view public.biz_sebu as
  SELECT b.year,
     b.gubun,
