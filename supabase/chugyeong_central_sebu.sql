@@ -74,7 +74,10 @@ select '지자체'::text gubun, year, "소관", "세부사업명", "당해추경
 union all
 select '중앙부처', year, "소관", "세부사업명", "당해추경", "추경증감", "추경회차", "추경상태",
        "추경일", "추경일구분", "추경이력", "추경정부안", "추경출처"
-  from public.biz_chugyeong_central;
+  from public.biz_chugyeong_central
+ --  (2026-12-26) 추경에서 금액이 바뀌지 않은 사업(추경증감 = 0)은 빼서 '당해년도 추경'을 빈칸으로 둡니다.
+ --  지자체(명세서에 바뀐 사업만 실림)와 같은 기준. 바뀌지 않은 사업의 값은 biz_chugyeong_central 에 그대로 있습니다.
+ where "추경증감" is null or abs("추경증감") >= 0.5;
 
 revoke all on public.biz_chugyeong_all from anon, authenticated;
 grant select on public.biz_chugyeong_all to authenticated;
