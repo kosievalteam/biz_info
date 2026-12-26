@@ -85,7 +85,7 @@ on conflict do nothing;
 --    금액: 997개 세부예산과 같음, 135개는 목록=지방비·biz 세부예산=국비+지방비(정의 차이), 40개는 어느 쪽과도 다름
 --    (28개는 biz 내역 합계가 세부예산보다 작음, 9개는 biz 에 국비가 나뉘어 있지 않음).
 
--- 5) 목록에만 있던 지자체 73개를 biz 에 추가(2026-12-26 DB 적용 완료, biz id 13254~13326, 아직 잠그지 않음).
+-- 5) 목록에만 있던 지자체 73개를 biz 에 추가(2026-12-26 DB 적용 완료, biz id 13254~13326, 6에서 잠금).
 --    사업명·분야·지방비만 있으므로 세부예산=내역예산=지방비, 내역사업명=세부사업명, 국비·회계·사업설명은 비움.
 --    결과: 2022년 지자체 세부 1,256개(목록과 같음), 내역 1,760행.
 create or replace function public._nk0(s text) returns text language sql immutable as $$
@@ -101,3 +101,9 @@ select 2022, '지자체', l."소관약칭", l."세부분야", l."세부사업명
                      and b."소관" = l."소관약칭" and public._nk0(b."세부사업명") = public._nk0(l."세부사업명"))
  order by l."연번";
 drop function public._nk0(text);
+
+-- 6) 추가한 지자체 73개도 데이터 잠금(2026-12-26 DB 적용 완료). 이제 2022년 biz 2,344행(중앙부처 584·지자체 1,760) 모두 잠김.
+insert into public.data_lock_frozen(tbl, key)
+select 'biz', b.id::text from public.biz b
+ where b.year = 2022 and b.gubun = '지자체' and b."비고" like '2022년 현황조사 목록에만%'
+on conflict do nothing;
