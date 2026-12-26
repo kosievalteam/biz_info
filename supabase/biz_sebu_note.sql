@@ -60,6 +60,17 @@ select v.* from (values
 where exists (select 1 from public.biz b where b.year = v.year and b.gubun = v.gubun and b."소관" = v.so and b."세부사업명" = v.n)
 on conflict (year, gubun, "소관", "세부사업명") do update set "비고" = excluded."비고", loaded_at = now();
 
+-- 추가(2026-12-26): 국비 문제가 아닌 금액 차이 대전 2개(원인 미상)
+insert into public.biz_sebu_note (year, gubun, "소관", "세부사업명", "비고")
+select v.* from (values
+ (2022, '지자체', '대전', '소셜벤처특화거리조성',
+  '금액 차이 확인 필요(원인 미상): 2022년 현황조사 목록 지방비 3,187.268백만원이 biz 세부예산 3,431.018백만원보다 243.75백만원 적음. 국비 문제는 아닌 것으로 보임(biz에 국비 없음, 2026년 지방재정365에서도 국비 0)'),
+ (2022, '지자체', '대전', '창업플랫폼조성',
+  '금액 차이 확인 필요(원인 미상): 2022년 현황조사 목록 지방비 1,785.857백만원이 biz 세부예산 1,868.357백만원보다 82.5백만원 적음. 국비 문제는 아닌 것으로 보임(biz에 국비 없음, 2026년 지방재정365 후속사업 대전창업성장캠퍼스활성화도 국비 0)')
+) v(year, gubun, so, n, bigo)
+where exists (select 1 from public.biz b where b.year = v.year and b.gubun = v.gubun and b."소관" = v.so and b."세부사업명" = v.n)
+on conflict (year, gubun, "소관", "세부사업명") do update set "비고" = excluded."비고", loaded_at = now();
+
 create or replace view public.biz_sebu as
  SELECT b.year,
     b.gubun,
