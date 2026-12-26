@@ -10,7 +10,7 @@
 --
 --  1) 목록 원자료 표 public.biz_list_src: 시트를 그대로 넣었습니다(연번·소관약칭·회계·세부분야·세부사업명·세부예산 백만원).
 --     적재문은 이 파일에 없습니다(자료는 DB 에만).
---  2) 빠진 7개를 biz 에 새 행으로 추가(잠금 이후 추가라 지우고 다시 넣을 수 있습니다).
+--  2) 빠진 7개를 biz 에 새 행으로 추가(3에서 잠갔습니다).
 --     · 사업명·분야·예산: 목록. 회계명·프로그램·단위사업: 열린재정(central_sebu_budget 2022, 국회확정이 목록 예산과 같음).
 --     · 내역사업이 따로 없어 내역사업명·내역분야·내역예산은 세부사업과 같게 둡니다.
 --     · 비고에 '2022년 사업설명자료 미확보…' 를 적어 둡니다. 예산서 파일이 없어 📄 는 없습니다.
@@ -73,3 +73,9 @@ select 2022, '중앙부처', public._so_full(m."소관약칭"),
 refresh materialized view public.perf_link;
 drop function public._so_full(text);
 drop function public._nk0(text);
+
+-- 3) 추가한 7개도 데이터 잠금(2026-12-26 DB 적용 완료). 이제 2022년 중앙부처 584행 모두 수정·삭제 불가.
+insert into public.data_lock_frozen(tbl, key)
+select 'biz', b.id::text from public.biz b
+ where b.year = 2022 and b.gubun = '중앙부처' and b."비고" like '2022년 사업설명자료 미확보%'
+on conflict do nothing;
