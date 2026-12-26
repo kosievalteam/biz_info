@@ -1,0 +1,72 @@
+-- =====================================================================
+--  세부사업 보충 비고 (2026-12-26, DB 적용 여부 확인 전)
+--
+--  잠긴 biz 를 고치지 않고 세부사업 단위 비고를 덧붙이는 표. biz_sebu 뷰가 biz 비고·biz_sebu_fill 비고 뒤에 붙입니다.
+--  첫 자료: 2022년 지자체 국비 누락이 확실한 4개(biz_2022.sql 참고 "국비 누락 의심 12개").
+--    추정 국비 = biz 세부예산 − 2022년 현황조사 목록 지방비. 2026년 지방재정365 세출현황 국비 비율과 일치.
+--  biz_sebu 는 biz_sebu_fill.sql 판을 이어받습니다.
+-- =====================================================================
+create table if not exists public.biz_sebu_note (
+  year integer not null,
+  gubun text not null,
+  "소관" text not null,
+  "세부사업명" text not null,
+  "비고" text not null,
+  loaded_at timestamptz not null default now(),
+  primary key (year, gubun, "소관", "세부사업명")
+);
+comment on table public.biz_sebu_note is '세부사업 보충 비고(잠긴 biz 대신). biz_sebu 뷰가 비고 끝에 붙임. supabase/biz_sebu_note.sql';
+alter table public.biz_sebu_note enable row level security;
+drop policy if exists biz_sebu_note_read on public.biz_sebu_note;
+create policy biz_sebu_note_read on public.biz_sebu_note for select to authenticated using (true);
+revoke all on public.biz_sebu_note from anon, authenticated;
+grant select on public.biz_sebu_note to authenticated;
+
+insert into public.biz_sebu_note (year, gubun, "소관", "세부사업명", "비고") values
+ (2022, '지자체', '서울', '전통시장주차환경개선사업(주차장건립)',
+  '국비 누락 추정: 국비 약 5,228백만원(71%)이 지방비로 적혀 있음. 근거: 2022년 현황조사 목록 지방비 2,091백만원, 2026년 지방재정365 국비 비율 71%'),
+ (2022, '지자체', '서울', '전통시장주차환경개선사업(주차장이용보조)',
+  '국비 누락 추정: 국비 약 170백만원(79%)이 지방비로 적혀 있음. 근거: 2022년 현황조사 목록 지방비 46백만원, 2026년 지방재정365 국비 비율 78%'),
+ (2022, '지자체', '부산', '지역투자촉진',
+  '국비 누락 추정: 국비 약 10,125백만원(45%)이 지방비로 적혀 있음. 근거: 2022년 현황조사 목록 지방비 12,375백만원, 2026년 지방재정365 국비 비율 46%'),
+ (2022, '지자체', '충남', '소상공인육성지원',
+  '국비 누락 추정: 국비 약 13,600백만원이 지방비로 적혀 있음(지역사랑상품권발행지원의 국비로 보임). 근거: 2022년 현황조사 목록 지방비 8,771백만원, 2026년 지방재정365 지역사랑상품권 국비 비율 85%')
+on conflict (year, gubun, "소관", "세부사업명") do update set "비고" = excluded."비고", loaded_at = now();
+
+create or replace view public.biz_sebu as
+ SELECT b.year,
+    b.gubun,
+    b."소관",
+    max(b."회계명") AS "회계명",
+    max(b."세부분야") AS "세부분야",
+    b."세부사업명",
+    coalesce(b."세부예산", f."세부예산") AS "세부예산",
+    max(b."기능") AS "기능",
+    max(b."프로그램") AS "프로그램",
+    max(b."단위사업") AS "단위사업",
+    max(b."근거법령") AS "근거법령",
+    max(b."세부기간") AS "세부기간",
+    max(b."세부목적") AS "세부목적",
+    max(b."세부내용") AS "세부내용",
+    max(b."세부지원") AS "세부지원",
+    max(b."수혜대상") AS "수혜대상",
+    max(b."세부추진기관") AS "세부추진기관",
+    max(b."예산서") AS "예산서",
+    max(b."예산서키") AS "예산서키",
+    max(b."지원규모") AS "지원규모",
+    max(b."전전년결산") AS "전전년결산",
+    max(b."전년본예산") AS "전년본예산",
+    max(b."전년추경") AS "전년추경",
+    max(b."예산증감액") AS "예산증감액",
+    max(b."평가등급") AS "평가등급",
+    nullif(concat_ws(' / ', max(b."비고"), max(f."비고"), max(n."비고")), '') AS "비고",
+    sum(b."국비") AS "국비합",
+    sum(b."지방비") AS "지방비합",
+    max(b."지방재정365") AS "지방재정365"
+   FROM biz b
+   LEFT JOIN biz_sebu_fill f
+     ON b."세부예산" IS NULL AND f.year = b.year AND f.gubun = b.gubun
+    AND f."소관" = b."소관" AND f."세부사업명" = b."세부사업명"
+   LEFT JOIN biz_sebu_note n
+     ON n.year = b.year AND n.gubun = b.gubun AND n."소관" = b."소관" AND n."세부사업명" = b."세부사업명"
+  GROUP BY b.year, b.gubun, b."소관", b."세부사업명", coalesce(b."세부예산", f."세부예산");
