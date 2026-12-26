@@ -61,6 +61,7 @@ select distinct on (b."소관", b."세부사업명")
  order by b."소관", b."세부사업명", b.year desc
 on conflict do nothing;
 
+-- ※ 2026-12-26: perf_trend_link(잠김)가 perf_link 에 기대므로 이 drop 은 실패합니다. 내용 갱신은 refresh materialized view public.perf_link; 로 하십시오.
 drop materialized view if exists public.perf_link;
 create materialized view public.perf_link as
 with bk as (

@@ -10,7 +10,8 @@
 --  · sebu_search · naeyeok_search: "평가이력" JSON 에 추이 등급을 더합니다({y, g, a: 분야, s: '추이'}).
 --      표의 평가등급 칸(평가등급_연계)은 그대로 perf_link 만 씁니다.
 --      sebu_search 는 chugyeong_central_sebu.sql 판, naeyeok_search 는 perf_grade.sql 판에서 평가이력(h)만 바꾼 것입니다.
---  · biz 나 perf_trend_* 를 바꾸면: refresh materialized view public.perf_trend_link;
+--  · 수정 잠금(2026-12-26, supabase/data_lock_v3_perf_trend_link.sql): REFRESH · ALTER · DROP 이 막혀 있습니다.
+--    biz 에 새 연도 행이 들어와 다시 계산하려면 그 파일의 푸는 방법을 따르십시오.
 --  · 엑셀 99개 중 9개는 biz(2022~2026)에 없는 2019~2021년 종료 사업이라 이어지지 않습니다.
 -- =====================================================================
 
