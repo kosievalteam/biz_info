@@ -970,7 +970,7 @@ function evalCell(r){
 }
 function evalVal(r){
   const e = evalPick(r);
-  return !e ? "" : e.g + (e.y ? " (" + e.y + "년도 평가)" : "");
+  return !e ? "" : e.g + (e.y ? "(" + e.y + "년도 평가)" : "");
 }
 function tagCell(v, cls){ return v ? "<span class='tag" + (cls?" "+cls:"") + "'>" + esc(v) + "</span>" : ""; }
 function linesCell(v){ return String(v || "").split("\n").map(esc).join("<br>"); }
@@ -1049,10 +1049,10 @@ const COLS = {
     {key:"비고", label:"비고", opt:true, nosort:true, cls:"sub",
      cell:r=>"<td class='sub'>"+linesCell(r["비고"])+"</td>"},
     {key:"평가등급", label:"평가등급", chip:"평가등급", opt:true, grp:"perf", nosort:true, central:true, cell:evalCell, val:evalVal},
-    {key:"전전년결산", label:"전전년 결산", opt:true, grp:"budget", num:true, central:true, chip:"전전년 결산"},
-    {key:"전년본예산", label:"전년 본예산", opt:true, grp:"budget", num:true, central:true, chip:"전년 본예산"},
-    {key:"전년추경", label:"전년 추경", opt:true, grp:"budget", num:true, central:true, chip:"전년 추경"},
-    {key:"예산증감액", label:"예산 증감액", opt:true, grp:"budget", num:true, central:true, chip:"예산 증감액"},
+    {key:"전전년결산", label:"전전년 결산(백만원)", opt:true, grp:"budget", num:true, central:true, chip:"전전년 결산"},
+    {key:"전년본예산", label:"전년 본예산(백만원)", opt:true, grp:"budget", num:true, central:true, chip:"전년 본예산"},
+    {key:"전년추경", label:"전년 추경(백만원)", opt:true, grp:"budget", num:true, central:true, chip:"전년 추경"},
+    {key:"예산증감액", label:"예산 증감액(백만원)", opt:true, grp:"budget", num:true, central:true, chip:"예산 증감액"},
     {key:"국비합", label:"국비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"국비"},
     {key:"지방비합", label:"지방비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"지방비"},
     //  당해년도 추경(2026-12-16) — 시도 추경 세출예산사업명세서(chugyeong_budget)에서 이름으로 짝지은 값.
@@ -1060,6 +1060,7 @@ const COLS = {
     //  중앙부처(2026-12-19) — 예산은 열린재정 세목 예산편성현황(추경포함)의 국회확정, 기금은 열린재정 월별 집행현황(2026.10) 예산액, 없으면 2027 정부안 예산서의 전년추경.
     //  (2026-12-26) 추경에서 금액이 바뀌지 않은 사업은 지자체처럼 빈칸입니다(biz_chugyeong_all 에서 추경증감 = 0 제외). supabase/chugyeong_central_sebu.sql
     {key:"당해추경", label:"당해년도 추경(백만원)", opt:true, grp:"budget", num:true, chip:"당해년도 추경",
+     csvAfter:[{label:"당해년도 추경 차수", val:r=>r["당해추경"] != null && r["추경회차"] ? cgLabel(r, true) : ""}],
      cell:r=>"<td class='num'>"+chugyeongHtml(r)+"</td>"},
     {key:"세부예산", label:"예산(백만원)", num:true},
   ],
@@ -1107,7 +1108,8 @@ const COLS = {
      cell:(r,i)=>"<td class='name'>"+(r["세부사업명"]?bizLink(r["세부사업명"], i, "sebu"):"<span class='tag'>사업 미연결</span>")+"</td>"},
     {key:"내역사업명", label:"내역사업명", cls:"name",
      cell:(r,i)=>"<td class='name'>"+(r["내역사업명"]&&r["세부사업명"]?bizLink(r["내역사업명"], i, "nae"):esc(r["내역사업명"]))+"</td>"},
-    {key:"공고명", label:"공고명", cls:"name", cell:gonggoNameCell},
+    {key:"공고명", label:"공고명", cls:"name", cell:gonggoNameCell,
+     csvAfter:[{label:"공고 링크", val:r=>GONGGO_URL(r["링크ID"] || r["공고ID"] || "")}]},
     //  공고를 어디서 가져왔는지(2026-12-02): 기업마당 · IRIS(범부처 R&D 공고).
     //  2020~2025 일괄 자료(공고ID 'ARC_…')도 출처는 기업마당이라 따로 표시하지 않습니다.
     //  양쪽에 다 올라온 공고는 기업마당 행만 싣고 출처도 '기업마당'(2026-12-02 사용자 결정).
@@ -1115,7 +1117,7 @@ const COLS = {
      cell:r=>"<td class='sub'>"+(r["공고출처"]?tagCell(r["공고출처"], /IRIS/.test(r["공고출처"])?"g":""):"")+"</td>"},
     //  공고문 원문 내려받기. 화면에는 📄 하나만, 내보내기(CSV)에는 파일 이름이 들어갑니다.
     //  파일이 없는 행은 빈칸입니다 - 아이콘이 보이면 반드시 열립니다.
-    {key:"공고문", label:"공고문", nosort:true,
+    {key:"공고문", label:"공고문", csvLabel:"공고문 파일명", nosort:true,
      val:r=>(r["공고문"] || "").split("/").pop(),
      cell:r=>"<td class='file'>"+gonggoDocIcon(r).trim()+"</td>"},
     {key:"관리사업", label:"관리사업", opt:true, inline:true},
@@ -1129,7 +1131,8 @@ const COLS = {
   전부처: [
     //  2027년은 **정부안**과 **국회확정**이 함께 있어 줄마다 단계 꼬리표를 답니다(예산구분, allbiz_confirm.sql).
     {key:"year", label:"연도",
-     cell:r=>"<td>"+esc(r.year)+stageTag(r)+"</td>"},
+     cell:r=>"<td>"+esc(r.year)+stageTag(r)+"</td>",
+     csvAfter:[{key:"예산구분", label:"예산 단계"}]},
     {key:"소관", label:"소관"},
     {key:"분야", label:"분야"},
     {key:"회계", label:"회계", opt:true},
@@ -1138,10 +1141,10 @@ const COLS = {
     {key:"단위사업", label:"단위사업", opt:true},
     {key:"세부사업명", label:"세부사업명", cls:"name",
      cell:r=>"<td class='name'>"+esc(r["세부사업명"])+allDocIcon(r)+"</td>"},
-    {key:"전전년결산", label:"전전년 결산", opt:true, grp:"budget", num:true, chip:"전전년 결산"},
-    {key:"전년본예산", label:"전년 본예산", opt:true, grp:"budget", num:true, chip:"전년 본예산"},
-    {key:"전년추경", label:"전년 추경", opt:true, grp:"budget", num:true, chip:"전년 추경"},
-    {key:"예산증감액", label:"예산 증감액", opt:true, grp:"budget", num:true, chip:"예산 증감액"},
+    {key:"전전년결산", label:"전전년 결산(백만원)", opt:true, grp:"budget", num:true, chip:"전전년 결산"},
+    {key:"전년본예산", label:"전년 본예산(백만원)", opt:true, grp:"budget", num:true, chip:"전년 본예산"},
+    {key:"전년추경", label:"전년 추경(백만원)", opt:true, grp:"budget", num:true, chip:"전년 추경"},
+    {key:"예산증감액", label:"예산 증감액(백만원)", opt:true, grp:"budget", num:true, chip:"예산 증감액"},
     {key:"정부안예산", label:"정부안 예산(백만원)", opt:true, grp:"budget", num:true, chip:"정부안 예산"},
     {key:"예산", label:"예산(백만원)", num:true},
   ],
@@ -1421,7 +1424,8 @@ async function exportCsv(){
   }
   refreshQuota();
 
-  const cols = curCols();
+  //  내보내기에만 붙는 열(csvAfter)을 화면 열 바로 뒤에 펼칩니다. 예: 전부처 '예산 단계', 공고 '공고 링크'.
+  const cols = curCols().flatMap(c => [c].concat(c.csvAfter || []));
   const want = Math.min(total, EXPORT_MAX);
   const rows = [];
   btn.disabled = true;
@@ -1437,7 +1441,7 @@ async function exportCsv(){
       rows.push(...got);
       if(got.length < Math.min(EXPORT_PAGE, want - off)) break;
     }
-    const head = cols.map(c => csvCell(c.label)).join(",");
+    const head = cols.map(c => csvCell(c.csvLabel || c.label)).join(",");
     const body = rows.map(r => cols.map(c => csvCell(c.val ? c.val(r) : r[c.key])).join(",")).join("\r\n");
     //  엑셀이 한글을 깨뜨리지 않게 맨 앞에 BOM 을 넣습니다.
     //  (Supabase 로 올리는 CSV 는 반대로 BOM 을 넣지 않습니다 — 목적이 다릅니다.)
@@ -1445,7 +1449,9 @@ async function exportCsv(){
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = state.mode + "_검색결과.csv";
+    const tabName = {세부:"세부사업", 내역:"내역사업", 공고:"공고정보", 전부처:"전부처재정사업"}[state.mode] || state.mode;
+    const ymd = new Date(Date.now() + 9*3600e3).toISOString().slice(0, 10).replace(/-/g, "");   // 한국 날짜
+    a.download = tabName + "_검색결과_" + ymd + ".csv";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     if(total > EXPORT_MAX)
