@@ -584,7 +584,7 @@
             </div>
           </div>
           <div class="f col3" id="stageBoxWrap" style="display:none">
-            <label title="2027년은 정부안과 국회확정이 함께 있습니다. 둘 다 고르면 같은 사업이 두 번 잡힙니다.">예산 단계</label>
+            <label title="2027년은 정부안과 국회확정 자료가 함께 있어, 둘 다 선택하면 같은 사업이 중복 집계됩니다.">예산 단계</label>
             <div class="pickwrap">
               <button type="button" class="pickbtn" id="stageBtn" aria-expanded="false"><span class="val">전체</span><span class="car">▼</span></button>
               <div class="picker fold" id="stagePick" hidden></div>
@@ -617,7 +617,7 @@
 
       <div class="herosearch">
         <div class="qbox">
-          <input type="text" id="q" placeholder="검색어를 입력하세요 (예: 소상공인 융자, 창업, 수출바우처)" autocomplete="off">
+          <input type="text" id="q" placeholder="검색어 입력 (예: 소상공인 융자, 창업, 수출바우처)" autocomplete="off">
           <svg class="qico" viewBox="0 0 24 24" aria-hidden="true">
             <circle cx="10.5" cy="10.5" r="6.6" fill="none" stroke="currentColor" stroke-width="2.3"/>
             <line x1="15.4" y1="15.4" x2="20.4" y2="20.4" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
@@ -632,7 +632,7 @@
       <div class="toolbar">
         <div class="count" id="count"></div>
         <label class="count ggunl" id="ggUnlinkedBox" style="display:none"
-               title="기업마당·IRIS 공고 가운데 예산 사업 목록의 세부·내역사업과 짝지어지지 않은 공고도 함께 봅니다">
+               title="세부·내역사업과 연결되지 않은 기업마당·IRIS 공고도 함께 표시합니다">
           <input type="checkbox" id="ggUnlinked"> 사업 미연결 공고도 보기
         </label>
         <div class="grow"></div>
@@ -659,11 +659,11 @@
       <div class="foot">
         <div class="fi">본 자료의 사업정보는 <b>중소기업 지원사업 현황조사</b> 결과를 토대로 합니다.</div>
         <div class="fi">사업별 상세정보 및 예산서는 중앙부처는 <b>열린재정</b>의 재정사업별 상세설명자료, 지자체는 <b>지방재정365</b>의 지자체별 예산서 및 세부사업별 세출현황, 개별 지자체 홈페이지 공개자료 등을 토대로 합니다.</div>
-        <div class="fi"><b>세부사업명·내역사업명</b>을 누르면 그 사업의 모든 항목(개요·목적·예산·내역사업·연계 공고)을 한 화면에 모아 보여 주는 창이 뜹니다.</div>
-        <div class="fi">세부사업의 <b>당해년도 추경</b>은 지자체는 시도 추경 세출예산사업명세서, 중앙부처는 <b>열린재정</b>의 세출 세목 예산편성현황(추경포함, 국회확정)에서 찾은 값입니다(중앙부처 기금 사업은 열린재정 월별 집행현황의 예산액, 없으면 다음 연도 정부안 예산서의 전년도 추경). 추경에서 금액이 바뀌지 않은 사업은 빈칸입니다.</div>
-        <div class="fi"><b>📄</b>를 누르면 원문 파일을 바로 받습니다 - 세부사업 탭은 <b>예산서</b>(중앙부처 2022~2026년), 전부처 재정사업 탭은 <b>사업설명서</b>(2023~2027년), 공고정보 탭은 <b>공고문</b>(2023~2026년)입니다. 공고명의 🔗 링크는 기업마당(인터넷)으로 바로 연결됩니다.</div>
-        <div class="fi">전부처 재정사업 탭의 2027년 사업설명서는 <b>정부안</b>이며, 국회확정 줄에는 이름이 같은 정부안 사업설명서를 붙였습니다.</div>
-        <div class="fi">내려받기는 하루 한도가 있습니다(엑셀 내보내기·예산서). 한도는 자정(한국 시각)에 다시 찹니다.</div>
+        <div class="fi"><b>세부사업명·내역사업명</b>을 누르면 해당 사업의 전체 항목(개요·목적·예산·내역사업·연계 공고)이 창 하나에 표시됩니다.</div>
+        <div class="fi">세부사업의 <b>당해년도 추경</b>은 중앙부처는 <b>열린재정</b> 세출 세목 예산편성현황(추경포함)의 국회확정액(기금 사업은 열린재정 월별 집행현황의 예산액, 없으면 다음 연도 정부안 예산서의 전년도 추경액), 지자체는 시도 추경 세출예산사업명세서의 금액입니다. 추경으로 금액이 바뀌지 않은 사업은 빈칸입니다.</div>
+        <div class="fi"><b>📄</b>를 누르면 원문 파일을 내려받습니다. 세부사업 탭은 <b>예산서</b>(중앙부처 2022~2026년), 전부처 재정사업 탭은 <b>사업설명서</b>(2023~2027년), 공고정보 탭은 <b>공고문</b>(2023~2026년)입니다. 공고명의 🔗는 기업마당 또는 IRIS로 연결됩니다.</div>
+        <div class="fi">전부처 재정사업 탭의 2027년 사업설명서는 <b>정부안</b>이며, 국회확정 행에는 같은 이름의 정부안 사업설명서를 연결하였습니다.</div>
+        <div class="fi">엑셀 내보내기와 원문 파일 내려받기에는 일일 한도가 있으며, 한국 시각 자정에 초기화됩니다.</div>
       </div>
     </div>
   </div>
@@ -786,7 +786,7 @@ async function onDocClick(ev, key, filename){
   try{
     const q = await rpc("dl_take", {p_kind: "doc", p_n: 1});
     if(!q || !q.allowed){
-      alert("원문 내려받기 한도에 걸렸습니다.\n" +
+      alert("원문 파일 내려받기 일일 한도를 초과했습니다.\n" +
             ((q && q.reason) || "") + (q && q.limit ? "\n오늘 한도 " + q.limit + "개" : ""));
       refreshQuota();
       return;
@@ -797,7 +797,7 @@ async function onDocClick(ev, key, filename){
     document.body.appendChild(a); a.click(); a.remove();
     refreshQuota();
   }catch(e){
-    alert("파일을 받지 못했습니다 — " + e.message);
+    alert("파일을 내려받지 못했습니다: " + e.message);
   }
 }
 
@@ -836,7 +836,7 @@ const LOFIN_URL = v => {
 function lofinIcon(r){
   const u = r.gubun === "지자체" ? LOFIN_URL(r["지방재정365"]) : "";
   return u ? "<a class='doc lofin' href=\"" + esc(u) + "\" target=\"_blank\" rel=\"noopener\""
-    + " title=\"지방재정365에서 세부사업 프로필 보기 (인터넷 필요)\">🔗</a>" : "";
+    + " title=\"지방재정365 세부사업별 세출현황 보기(인터넷 필요)\">🔗</a>" : "";
 }
 
 //  사업명 → 상세 팝업 링크. i 는 지금 쪽(LAST.rows)의 행 번호, kind 는 "sebu"(세부사업)·"nae"(내역사업).
@@ -868,7 +868,7 @@ function allDocIcon(r){
 }
 function stageTag(r){
   const g = r["예산구분"];
-  if(g === "정부안") return " <span class='tag est' title=\"정부가 국회에 낸 예산안입니다. 국회 심의에서 바뀌었을 수 있습니다.\">정부안</span>";
+  if(g === "정부안") return " <span class='tag est' title=\"정부가 국회에 제출한 예산안으로, 국회 심의에서 바뀌었을 수 있습니다.\">정부안</span>";
   if(g === "국회확정") return " <span class='tag' title=\"국회에서 확정된 예산입니다.\">국회확정</span>";
   return "";
 }
@@ -919,8 +919,8 @@ function bmCgSec(r){
         "<td class='num'>" + numFmt(x.예산) + "</td><td class='num'>" + cgSigned(x.증감) + "</td>" +
         "<td class='sub'>" + esc(x.출처 || "") + "</td></tr>").join("") +
       "</tbody></table></div>";
-    return bmSec("당해년도 추경", ct + "<div class='bm-note'>금액 단위는 백만원입니다. 예산 사업은 열린재정 세출 세목 예산편성현황(추경포함)의 국회확정액을 세부사업별로 더한 값이고, " +
-      "기금 사업은 열린재정 월별 집행현황(2026.10)의 예산액(기금운용계획 변경 반영)이나, 그 값이 없으면 다음 연도 정부안 예산서에 적힌 전년도 추경액이라 추경 정부안 칸이 비어 있습니다.</div>", h.length);
+    return bmSec("당해년도 추경", ct + "<div class='bm-note'>금액 단위는 백만원입니다. 예산 사업은 열린재정 세출 세목 예산편성현황(추경포함)의 국회확정액을 세부사업별로 합산한 값입니다. " +
+      "기금 사업은 열린재정 월별 집행현황(2026.10)의 예산액(기금운용계획 변경 반영) 또는 다음 연도 정부안 예산서의 전년도 추경액이므로 추경 정부안 칸이 비어 있습니다.</div>", h.length);
   }
   const t = "<div class='bm-list'><table><thead><tr><th>차수</th><th>의결·게시일</th><th>상태</th>" +
     "<th class='num'>추경 후 예산(백만원)</th><th class='num'>증감(백만원)</th></tr></thead><tbody>" +
@@ -929,8 +929,8 @@ function bmCgSec(r){
       "<td>" + (/제출/.test(x.상태 || "") ? "<span class='tag est'>" + esc(x.상태) + "</span>" : esc(x.상태 || "")) + "</td>" +
       "<td class='num'>" + numFmt(x.예산) + "</td><td class='num'>" + cgSigned(x.증감) + "</td></tr>").join("") +
     "</tbody></table></div>";
-  return bmSec("당해년도 추경 이력", t + "<div class='bm-note'>시도 추경 세출예산사업명세서에는 보통 예산이 바뀐 사업만 실려, " +
-    "이 사업이 빠진 차수는 표에 없습니다. 날짜는 의결일이며, 의결일을 못 찾은 차수는 게시일을 적거나 비워 두었습니다.</div>", h.length);
+  return bmSec("당해년도 추경 이력", t + "<div class='bm-note'>시도 추경 세출예산사업명세서에는 대개 예산이 바뀐 사업만 실리므로, " +
+    "이 사업이 실리지 않은 차수는 표시하지 않습니다. 날짜는 의결일이며, 의결일을 확인하지 못한 차수는 게시일을 적거나 비워 두었습니다.</div>", h.length);
 }
 //  평가등급 — 한 칸(2026-12-17: 평가 연도별 칸 → 다시 '평가등급' 한 칸).
 //  평가등급은 2024·2025·2026년도 중소기업지원사업 성과평가 결과입니다(supabase/perf_grade.sql).
@@ -1369,9 +1369,9 @@ async function refreshQuota(){
     const q = await rpc("dl_status", {});
     const csv = q && q.csv, doc = q && q.doc;
     $("#quota").textContent =
-      (csv ? "오늘 내보내기 " + csv.left + "/" + csv.limit : "") +
+      (csv ? "오늘 남은 내보내기 " + csv.left + "/" + csv.limit : "") +
       (csv && doc ? " · " : "") +
-      (doc ? "예산서 " + doc.left + "/" + doc.limit : "");
+      (doc ? "원문 파일 " + doc.left + "/" + doc.limit : "");
   }catch(e){ $("#quota").textContent = ""; }
 }
 
@@ -1388,7 +1388,7 @@ async function exportCsv(){
 
   const q = await rpc("dl_take", {p_kind: "csv", p_n: 1}).catch(e => ({allowed:false, reason:e.message}));
   if(!q || !q.allowed){
-    alert("내보내기 한도에 걸렸습니다.\n" + ((q && q.reason) || "") +
+    alert("내보내기 일일 한도를 초과했습니다.\n" + ((q && q.reason) || "") +
           (q && q.limit ? "\n오늘 한도 " + q.limit + "회" : ""));
     refreshQuota();
     return;
@@ -1423,10 +1423,10 @@ async function exportCsv(){
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     if(total > EXPORT_MAX)
-      alert("결과가 " + total.toLocaleString("ko-KR") + "건이라 앞에서부터 " +
-            EXPORT_MAX.toLocaleString("ko-KR") + "건만 내보냈습니다.\n조건을 좁혀 나눠 받으십시오.");
+      alert("결과가 " + total.toLocaleString("ko-KR") + "건이어서 앞의 " +
+            EXPORT_MAX.toLocaleString("ko-KR") + "건만 내보냈습니다.\n연도나 소관으로 조건을 나누어 내보내십시오.");
   }catch(e){
-    alert("내보내기에 실패했습니다 — " + e.message);
+    alert("내보내기에 실패했습니다: " + e.message);
   }finally{
     btn.disabled = false;
     btn.textContent = label;
@@ -1496,7 +1496,7 @@ async function search(resetPage){
     if(my!==seq) return;
     $("#tbody").innerHTML = "";
     $("#empty").style.display = "block";
-    $("#empty").textContent = "조회 중 문제가 생겼습니다 — " + e.message;
+    $("#empty").textContent = "조회 중 오류가 발생했습니다: " + e.message;
   }finally{
     if(my===seq) $("#tbody").classList.remove("loading");
   }
@@ -1707,7 +1707,7 @@ function bmDocBtn(r){
 }
 function bmLofinBtn(r){
   const u = r.gubun === "지자체" ? LOFIN_URL(r["지방재정365"]) : "";
-  return u ? "<a href=\"" + esc(u) + "\" target=\"_blank\" rel=\"noopener\">🔗 지방재정365 세부사업 프로필</a>" : "";
+  return u ? "<a href=\"" + esc(u) + "\" target=\"_blank\" rel=\"noopener\">🔗 지방재정365 세부사업별 세출현황</a>" : "";
 }
 
 function bmHead(entry, r){
@@ -1774,7 +1774,7 @@ function bmGonggoTable(list, withNae){
     "</tbody></table></div>";
 }
 function bmListSec(title, list, table){
-  if(list === null) return bmSec(title, "<div class='bm-note'>목록을 받지 못했습니다.</div>");
+  if(list === null) return bmSec(title, "<div class='bm-note'>목록을 불러오지 못했습니다.</div>");
   return bmSec(title, list.length ? table : "<div class='bm-note'>연결된 항목이 없습니다.</div>", list.length);
 }
 
@@ -1787,7 +1787,7 @@ function bmGrade(g){
 function bmEvalSec(d, r, title){
   if(r.gubun !== "중앙부처") return "";
   const list = d.evals === null && !r["평가이력"] ? null : bmEvalMerge(d.evals || [], [r]);
-  if(list === null) return bmSec(title, "<div class='bm-note'>성과평가 결과를 받지 못했습니다.</div>");
+  if(list === null) return bmSec(title, "<div class='bm-note'>성과평가 결과를 불러오지 못했습니다.</div>");
   if(!list.length) return bmSec(title, "<div class='bm-note'>이 사업의 성과평가 결과가 없습니다.</div>");
   const rows = list.slice().sort((a, b) => Number(b.year) - Number(a.year)).map(e => {
     const parts = String(e.report).split("/");
@@ -1799,10 +1799,10 @@ function bmEvalSec(d, r, title){
   return bmSec(title,
     "<div class='bm-list'><table><thead><tr><th>평가 연도</th><th>평가등급</th><th>평가 분야</th><th>평가 보고서</th></tr></thead>" +
     "<tbody>" + rows + "</tbody></table></div>" +
-    "<div class='bm-note'>세부사업 단위 결과라 같은 사업이면 사업 연도와 관계없이 모두 보여 줍니다. " +
-    "평가는 전년도 사업을 대상으로 합니다(예: 2026년도 평가 = 2025년 사업)." +
-    (list.some(e => e.trend) ? " '보고서 없음' 줄은 개선필요 이력이 있는 사업의 등급 추이 자료(2019~2026년도)에서 왔습니다" +
-      "(2021년도까지의 '미흡'은 지금의 '개선필요'에 해당)." : "") + "</div>");
+    "<div class='bm-note'>세부사업 단위 결과이므로 사업 연도와 관계없이 같은 사업의 결과를 모두 표시합니다. " +
+    "평가 대상은 전년도 사업입니다(예: 2026년도 평가 = 2025년 사업)." +
+    (list.some(e => e.trend) ? " '보고서 없음' 행은 개선필요 이력이 있는 사업의 등급 추이 자료(2019~2026년도)이며, " +
+      "2021년도까지의 '미흡'은 현재의 '개선필요'에 해당합니다." : "") + "</div>");
 }
 
 //  성과지표 칸 — 예산서 연도마다 버튼 하나, 누르면 그 예산서의 지표 표로 바꿉니다(다시 받지 않음).
@@ -1810,9 +1810,9 @@ function bmEvalSec(d, r, title){
 function bmPerfSec(d, r, title){
   if(r.gubun !== "중앙부처") return "";
   const docs = d.perf;
-  if(docs === null) return bmSec(title, "<div class='bm-note'>성과지표를 받지 못했습니다.</div>");
+  if(docs === null) return bmSec(title, "<div class='bm-note'>성과지표를 불러오지 못했습니다.</div>");
   if(!docs || !docs.length) return bmSec(title, "<div class='bm-note'>이 사업의 예산사업설명서에서 성과지표를 찾지 못했습니다" +
-    " (기금 사업설명서 서식에는 성과지표 항목이 없습니다).</div>");
+    "(기금 사업설명서 서식에는 성과지표 항목이 없음).</div>");
   const sel = (docs.find(x => String(x.y) === String(r.year)) || docs[0]).y;
   const lab = y => Number(y) >= 2027 ? y + "년 정부안 예산서" : y + "년 예산서";
   const id = "pf" + (++BM.pfSeq);
@@ -1824,8 +1824,8 @@ function bmPerfSec(d, r, title){
                    : "<div class='bm-note'>이 예산서에는 성과지표가 없습니다(신규사업·성과관리 비대상 등).</div>") + "</div>").join("");
   return bmSec(title,
     "<div class='bm-pf' id='" + id + "'><div class='bm-pf-tabs'>" + tabs + "</div>" + panes + "</div>" +
-    "<div class='bm-note'>예산사업설명서 '사업효과'의 성과지표를 옮겨 적은 것입니다. 예산서마다 그해까지의 목표와 " +
-    "그 전 해까지의 실적이 들어 있어, 가장 최근 실적은 다음 연도 예산서에서 볼 수 있습니다.</div>");
+    "<div class='bm-note'>예산사업설명서 '사업효과'의 성과지표입니다. 예산서에는 해당 연도까지의 목표와 " +
+    "전년도까지의 실적이 실려 있으므로, 최근 실적은 다음 연도 예산서에서 확인할 수 있습니다.</div>");
 }
 function bmPerfInd(x){
   const vals = x.vals || {};
@@ -1835,7 +1835,7 @@ function bmPerfInd(x){
     ? "<div class='bm-list'><table><thead><tr><th>구분</th>" + ys.map(y => "<th class='num'>" + y + "</th>").join("") + "</tr></thead><tbody>" +
       labs.map(l => "<tr><td>" + l + "</td>" + ys.map(y => "<td class='num'>" + esc((vals[y] && vals[y][l]) || "") + "</td>").join("") + "</tr>").join("") +
       "</tbody></table></div>"
-    : "<div class='bm-note'>연도별 목표·실적이 적혀 있지 않습니다.</div>";
+    : "<div class='bm-note'>연도별 목표·실적이 없습니다.</div>";
   const meta = bmDl([bmI("측정산식", x.formula, true), bmI("목표치 근거", x.basis, true), bmI("자료수집", x.src, true),
                      bmI("가중치", x.w), bmI("성과분야", x.area)]);
   return "<div class='bm-pf-ind'><div class='nm'><span class='no'>" + x.n + "</span>" + esc(x.name) +
@@ -1919,9 +1919,9 @@ async function bmRender(entry){
     const r = (d && d.row) || entry.row || entry.src || {};
     box.innerHTML = bmHead(entry, r) + "<div class='bm-body'>" +
       (!d ? "<div class='bm-note'>불러오는 중…</div>"
-          : (d.missing ? "<div class='bm-note'>이 사업의 전체 정보를 찾지 못해 표에 있던 항목만 보여 줍니다.</div>" : "") +
+          : (d.missing ? "<div class='bm-note'>이 사업의 전체 정보를 찾지 못해 표의 항목만 표시합니다.</div>" : "") +
             (entry.kind === "sebu" ? bmSebuBody(d) : bmNaeBody(d))) +
-      "<div class='bm-foot'>예산 단위는 백만원이며, 자료가 없는 항목은 보여 주지 않습니다.</div>" +
+      "<div class='bm-foot'>예산 단위는 백만원이며, 자료가 없는 항목은 표시하지 않습니다.</div>" +
       "</div>";
   };
   paint();
@@ -1941,7 +1941,7 @@ async function bmRender(entry){
     paint();
   }catch(e){
     if(my !== BM.seq) return;
-    box.querySelector(".bm-body").innerHTML = "<div class='bm-note'>사업 정보를 받지 못했습니다 — " + esc(e.message) + "</div>";
+    box.querySelector(".bm-body").innerHTML = "<div class='bm-note'>사업 정보를 불러오지 못했습니다: " + esc(e.message) + "</div>";
   }
 }
 
@@ -1998,7 +1998,7 @@ async function start(){
     filterCache["biz_filters"] = META;
   }catch(e){
     $("#empty").style.display = "block";
-    $("#empty").textContent = "거르개 목록을 받지 못했습니다 — " + e.message;
+    $("#empty").textContent = "조회 조건 목록을 불러오지 못했습니다: " + e.message;
   }
   if(META.gubuns && META.gubuns.indexOf(state.gubun) === -1 && META.gubuns.length) state.gubun = META.gubuns[0];
   if(META.years && META.years.length) state.years = new Set([Math.max(...META.years)]);
