@@ -1094,8 +1094,8 @@ const COLS = {
     {key:"내역산출근거", label:"예산 산출근거", opt:true, nosort:true, cls:"sub", central:true, chip:"예산 산출근거",
      cell:r=>calcCell(r["내역산출근거"])},
     {key:"평가등급", label:"평가등급", chip:"평가등급", opt:true, grp:"perf", nosort:true, central:true, cell:evalCell, val:evalVal},
-    {key:"국비", label:"국비(백만원)", opt:true, grp:"budget", num:true, local:true},
-    {key:"지방비", label:"지방비(백만원)", opt:true, grp:"budget", num:true, local:true},
+    {key:"국비", label:"국비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"국비"},
+    {key:"지방비", label:"지방비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"지방비"},
     {key:"내역예산", label:"예산(백만원)", num:true},
   ],
   공고: [
