@@ -1666,6 +1666,13 @@ async function bmFetchPerf(k){
   const res = await rpc("budget_perf_for", {p_somewon: k.somewon, p_sebu: k.sebu});
   return Array.isArray(res) ? res : [];
 }
+//  지방재정365 사업개요 — 지자체 세부사업 단위(2026년 사업). supabase/lofin_gaeyo_for.sql, biz_lofin_link.sql
+async function bmFetchGaeyo(k){
+  if(k.gubun !== "지자체") return [];
+  const res = await rpc("lofin_gaeyo_for", {p_year: Number(k.year), p_somewon: k.somewon, p_sebu: k.sebu,
+                                            p_amt: k.amt == null ? null : Number(k.amt)});
+  return Array.isArray(res) ? res : [];
+}
 async function bmFetchGonggo(k, byNae){
   const res = await rpc("gonggo_search", bmArgs(k, k.sebu, {p_sort: "공고일", p_desc: true, p_unlinked: false}));
   return ((res && res.rows) || []).filter(r => bmSameSebu(r, k) && (!byNae || r["내역사업명"] === k.nae));
@@ -1889,6 +1896,41 @@ function bmPerfTab(id, y){
   box.querySelectorAll(".bm-pf-pane").forEach(p => { if(p.dataset.y === String(y)) p.removeAttribute("hidden"); else p.setAttribute("hidden", ""); });
 }
 
+//  지방재정365 사업개요 칸 — 지방재정365 '세부사업별 세출현황' 상세 화면의 사업개요(수집 자료). 지자체만 표시합니다.
+function bmGaeyoSec(d, r, title){
+  if(r.gubun !== "지자체") return "";
+  const list = d.gaeyo;
+  if(list === null) return bmSec(title, "<div class='bm-note'>지방재정365 사업개요를 불러오지 못했습니다.</div>");
+  if(!list || !list.length) return bmSec(title, "<div class='bm-note'>" + (String(r.year) === "2026"
+    ? "이 사업에 연결된 지방재정365 사업개요가 없습니다." : "지방재정365 사업개요는 2026년 사업만 연결되어 있습니다.") + "</div>");
+  const ymd = v => /^\d{8}$/.test(String(v || "")) ? String(v).replace(/^(\d{4})(\d{2})(\d{2})$/, "$1.$2.$3") : (v || "");
+  const same = (a, b) => bmHas(a) && bmHas(b) && String(a).replace(/\s/g, "") === String(b).replace(/\s/g, "");
+  const one = g => {
+    const period = [ymd(g.start), ymd(g.end)].filter(bmHas).join(" ~ ");
+    const items = bmDl([
+      bmI("사업명", g.name), bmI("자치단체", g.gov),
+      bmI("회계", g.acct), bmI("담당 부서", g.dept),
+      bmI("정책사업", g.prog), bmI("단위사업", g.unit),
+      bmI("사업기간", period), bmIN("총사업비", bmHas(g.total) ? Number(g.total) / 1e6 : null, "백만원"),
+      bmI("지원형태", g.type), bmI("사업위치", g.place),
+      bmI("시행주체", g.org, true),
+      bmI("사업목적", g.purpose, true),
+      bmI("사업규모", g.scale, true),
+      same(g.content, g.scale) ? null : bmI("사업내용", g.content, true),
+      bmI("지원조건", g.cond, true), bmI("추진근거", g.law, true),
+      bmI("추진경위", g.hist, true), bmI("추진계획", g.plan, true),
+    ]);
+    const nae = list.length > 1 && Array.isArray(g.nae) && g.nae.length
+      ? "<div class='bm-note'>연결된 내역사업: " + esc(g.nae.join(", ")) + "</div>" : "";
+    return nae + items + (g.has === false ? "<div class='bm-note'>지방재정365에 이 사업의 사업목적·사업내용이 비어 있습니다.</div>" : "");
+  };
+  const g0 = list[0];
+  return bmSec(title, list.map(one).join("") +
+    "<div class='bm-note'>지방재정365 세부사업별 세출현황의 사업개요입니다" + (g0.asof ? "(" + esc(g0.asof) + " 조회)" : "") + ". " +
+    "예산서 기준인 위 '사업 개요'·'사업 내용'과 표현이 다를 수 있습니다." +
+    (list.some(g => g.how === "코드(전남광주 통합)") ? " 2026년 7월 광주·전남 통합으로 '전남광주' 사업으로 조회됩니다." : "") + "</div>");
+}
+
 function bmSebuBody(d){
   const r = d.row, local = r.gubun === "지자체";
   const kp = bmKpis([
@@ -1902,6 +1944,7 @@ function bmSebuBody(d){
     bmCgSec(r) +
     bmSec("사업 개요", bmDl(bmSebuItems(r))) +
     bmSec("사업 내용", bmDl(bmSebuText(r))) +
+    bmGaeyoSec(d, r, "지방재정365 사업개요") +
     bmEvalSec(d, r, "성과평가 결과") +
     bmPerfSec(d, r, "성과지표(예산사업설명서)") +
     bmListSec("내역사업", d.naeList, bmNaeTable(d.naeList || [], local)) +
@@ -1970,15 +2013,16 @@ async function bmRender(entry){
   if(entry.data) return;                       // ← 이전으로 돌아온 화면은 다시 조회하지 않습니다
   try{
     const soft = p => p.catch(() => null);     // 목록 하나가 실패해도 본문은 표시합니다
-    let row, naeList = [], gonggo, evals, perf;
+    let row, naeList = [], gonggo, evals, perf, gaeyo = [];
     if(entry.kind === "sebu"){
-      [row, naeList, gonggo, evals, perf] = await Promise.all([
-        entry.row ? entry.row : bmFetchSebu(k), soft(bmFetchNaeList(k)), soft(bmFetchGonggo(k, false)), soft(bmFetchEval(k)), soft(bmFetchPerf(k))]);
+      [row, naeList, gonggo, evals, perf, gaeyo] = await Promise.all([
+        entry.row ? entry.row : bmFetchSebu(k), soft(bmFetchNaeList(k)), soft(bmFetchGonggo(k, false)), soft(bmFetchEval(k)), soft(bmFetchPerf(k)),
+        soft(bmFetchGaeyo(k))]);
     }else{
       [row, gonggo, evals, perf] = await Promise.all([entry.row ? entry.row : bmFetchNae(k), soft(bmFetchGonggo(k, true)), soft(bmFetchEval(k)), soft(bmFetchPerf(k))]);
     }
     if(my !== BM.seq) return;
-    entry.data = {row: row || Object.assign({}, entry.src), missing: !row, naeList, gonggo, evals, perf};
+    entry.data = {row: row || Object.assign({}, entry.src), missing: !row, naeList, gonggo, evals, perf, gaeyo};
     paint();
   }catch(e){
     if(my !== BM.seq) return;
