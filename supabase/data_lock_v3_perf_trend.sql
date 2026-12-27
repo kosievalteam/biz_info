@@ -3,9 +3,9 @@
 --    perf_trend_biz (연번, 99행) · perf_trend_grade (행 전체 md5, 409행)
 --
 --  data_lock_v3_sebu_budget.sql 과 같은 순서입니다. lock_v3_ddl · lock_v3_ddl2 가 lock_v3_* 트리거 생성을 막으므로
---  같은 트랜잭션 안에서 잠시 내리고 트리거를 단 뒤 바로 다시 올립니다(가드 함수는 그대로).
+--  같은 트랜잭션 안에서 일시 삭제하고 트리거를 부착한 뒤 즉시 재생성합니다(가드 함수는 그대로).
 --  perf_trend_grade 는 기본키가 (연번, eval_year) 두 열이라 key_col '*'(행 전체 md5)로 동결합니다.
---  ※ 한 번만 실행하는 용도입니다.
+--  ※ 1회 실행용입니다.
 -- =====================================================================
 
 drop event trigger if exists lock_v3_ddl;

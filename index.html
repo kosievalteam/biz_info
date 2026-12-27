@@ -63,9 +63,9 @@
   .loginbox .switch a{color:var(--teal-d);font-weight:700;text-decoration:none;cursor:pointer}
   .loginbox .switch a:hover{text-decoration:underline}
 
-  /* ---- 로그인 화면: 로고 띠 + 로그인 상자 + 2026년도 현황조사 주요 결과 요약 ----
-     요약 수치는 「2026년도 중소기업지원사업 현황조사결과 최종보고서」 2쪽 인포그래픽에서 옮겼습니다(부처별·시도별 그래프는 뺐습니다).
-     조회 화면의 요약카드(.kpi)·팝업 소제목과 같은 모양으로 맞춥니다. */
+  /* ---- 로그인 화면: 로고 배너 + 로그인 상자 + 2026년도 현황조사 주요 결과 요약 ----
+     요약 수치는 「2026년도 중소기업지원사업 현황조사결과 최종보고서」 2쪽 인포그래픽에서 발췌했습니다(부처별·시도별 그래프는 제외).
+     조회 화면의 요약카드(.kpi)·팝업 소제목과 같은 모양으로 통일합니다. */
   .login.withig{display:block;min-height:100vh;padding:0 0 28px}
   .loginhero{padding:22px 0 20px}
   .loginwrap{max-width:1180px;margin:0 auto;padding:26px 22px 0;display:grid;
@@ -131,7 +131,7 @@
   .who a.guide{text-decoration:none;display:inline-block;line-height:1.5}
   .who button:hover,.who a.guide:hover{border-color:var(--teal);color:var(--teal-d)}
   .hero{
-    /* 옅은 점 무늬를 그라데이션 위에 한 겹 깝니다 — 넓은 띠가 밋밋해 보이지 않게 */
+    /* 그라데이션 위에 옅은 점 무늬를 한 겹 덧씌웁니다 — 넓은 배너가 단조로워 보이지 않도록 합니다 */
     background:
       radial-gradient(rgba(0,100,110,.075) 1.1px, transparent 1.6px) 0 0/18px 18px,
       linear-gradient(120deg,#dcebf7 0%,#eaf3fa 50%,#e2f0ee 100%);
@@ -139,13 +139,13 @@
     padding:26px 0 24px;
     position:relative; overflow:hidden;
   }
-  /* 기관 CI의 원(돋보기 렌즈와 같은 모양)을 양 끝에 크게, 아주 옅게 걸칩니다 */
+  /* 기관 CI의 원(돋보기 렌즈와 같은 모양)을 양 끝에 크고 아주 옅게 배치합니다 */
   .hero::before,.hero::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
   .hero::before{width:360px;height:360px;left:-110px;top:-190px;border:44px solid rgba(0,100,110,.07)}
   .hero::after{width:300px;height:300px;right:-80px;bottom:-190px;border:38px solid rgba(0,165,110,.09)}
   .hero .htitle{position:relative;z-index:1;flex-direction:column}
   @media(max-width:640px){.hero::before,.hero::after{display:none}}
-  /* 로고만 남겨 가운데에 둡니다(검색바는 요약카드 아래로 내렸습니다). */
+  /* 로고만 가운데 정렬합니다(검색바는 요약카드 아래로 이동). */
   .hero .htitle{
     max-width:1720px; margin:0 auto; padding:0 22px;
     display:flex; align-items:center; justify-content:center; gap:16px;
@@ -158,15 +158,15 @@
     -webkit-background-clip:text; background-clip:text;
     color:transparent; -webkit-text-fill-color:transparent;
   }
-  /* 서비스 로고(사업돋보기) — 글자가 패스로 들어 있어 폰트가 없어도 같은 모양으로 보입니다.
+  /* 서비스 로고(사업돋보기) — 글자가 패스로 변환되어 있어 폰트 설치 여부와 관계없이 같은 모양으로 표시됩니다.
      원본과 그 밖의 버전(가로형·반전·심볼·파비콘)은 '로고' 폴더에 있습니다. */
   .hero .htitle svg.brandlogo{height:72px;width:auto;filter:none}
-  /* 화면에는 로고로 보이고, 화면낭독기·검색에는 제목 글자가 그대로 읽히도록 둡니다 */
+  /* 화면에는 로고를 표시하고, 화면낭독기·검색에는 제목 텍스트가 그대로 읽히도록 합니다 */
   .sronly{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;
           clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
   .hero .htitle{flex-wrap:wrap;row-gap:14px}
-  /* 키워드 검색 — 요약카드 아래, 결과 목록 바로 위에 둡니다.
-     검색바와 '검색 대상' 칩은 한 줄로 붙여 둡니다(자리가 모자라면 칩이 아래로 내려갑니다). */
+  /* 키워드 검색 — 요약카드 아래, 결과 목록 바로 위에 배치합니다.
+     검색바와 '검색 대상' 칩은 한 줄에 나란히 배치합니다(공간이 부족하면 칩이 다음 줄로 넘어갑니다). */
   @media(max-width:640px){.hero h1{font-size:26px}
     .hero .htitle svg.brandlogo{height:48px;width:auto}}
   .hero{position:relative}
@@ -265,7 +265,7 @@
   .kpi .v small{font-size:11.5px;color:var(--muted);font-weight:600}
 
   /* ---- 검색창 ---- */
-  /* 예산서 📄 — 오프라인 앱과 같은 자리(세부사업명 옆) */
+  /* 예산서 📄 — 오프라인 앱과 같은 위치(세부사업명 옆) */
   a.doc{margin-left:6px;text-decoration:none;cursor:pointer}
   a.doc .ico{font-size:15px;line-height:1;opacity:.75}
   a.doc:hover .ico{opacity:1}
@@ -322,14 +322,14 @@
   tbody td.calc .cl{line-height:1.5}
   tbody td.calc .cl + .cl{margin-top:2px}
   tbody td.calc .cl.ci{padding-left:22px;text-indent:-11px}
-  /* 공고문 내려받기 칸 - 아이콘 하나뿐이라 가운데로 모읍니다 */
+  /* 공고문 내려받기 칸 - 아이콘만 있으므로 가운데 정렬합니다 */
   tbody td.file{text-align:center;white-space:nowrap}
   tbody td.file a.doc{margin-left:0}
   tbody tr:hover{background:var(--soft)}
   .tag{background:var(--chip);color:var(--chipink);border-radius:999px;padding:2px 8px;font-size:11.5px;font-weight:700}
   .tag.g{background:#e8f7ee;color:#1e7d3c}
-  /* 확정 전 자료(2027 정부안, 자동 매핑 공고)에 다는 꼬리표.
-     오프라인 앱의 .tag.est 와 같은 모양 - 점선 테두리로 "확정 아님"을 알립니다. */
+  /* 확정 전 자료(2027 정부안, 자동 매핑 공고)에 붙이는 꼬리표.
+     오프라인 앱의 .tag.est 와 같은 모양 - 점선 테두리로 "확정 아님"을 표시합니다. */
   .tag.est{background:var(--dim-bg);color:var(--muted);border:1px dashed var(--line)}
   .doc{color:var(--teal);text-decoration:none;border-bottom:1px dotted var(--teal)}
   .doc:hover{color:var(--teal-d);border-bottom-style:solid}
@@ -344,12 +344,12 @@
   .pager button[disabled]{opacity:.45;cursor:default}
   .pager .now{font-size:12px;color:var(--muted);font-weight:700;padding:0 8px}
   .foot{color:var(--muted);font-size:11.5px;margin-top:20px;line-height:1.7}
-  /* 하단 안내 — 줄이 넘어가면 둘째 줄을 첫 글자에 맞춰 들여 씁니다 */
+  /* 하단 안내 — 줄바꿈 시 둘째 줄을 첫 글자 위치에 맞춰 들여씁니다 */
   .foot .fi{position:relative;padding-left:1em}
   .foot .fi::before{content:"·";position:absolute;left:.2em}
   .loading{opacity:.5}
 
-  /* ---- 사업 상세 팝업 (세부사업명·내역사업명을 누르면 뜹니다) ---- */
+  /* ---- 사업 상세 팝업 (세부사업명·내역사업명 클릭 시 표시) ---- */
   a.bizlink{color:var(--ink);text-decoration:none;border-bottom:1px dashed #9fb7bb;cursor:pointer}
   a.bizlink:hover{color:var(--teal-d);border-bottom:1px solid var(--teal)}
   tbody td.name a.doc.lofin{margin-left:6px;border-bottom:none}
@@ -470,7 +470,7 @@
   </div>
 
   <!-- 2026년도 중소기업지원사업 현황조사결과 최종보고서 2쪽 "주요 결과로 보는…" 인포그래픽 중 전체 규모·규모 추이·분야별 현황.
-       그림을 붙이지 않고 보고서 수치로 다시 그렸습니다(아래 IG 자료). 다음 해 보고서가 나오면 IG 만 바꾸면 됩니다. -->
+       이미지를 넣지 않고 보고서 수치로 다시 구성했습니다(아래 IG 자료). 다음 해 보고서가 나오면 IG 만 수정하면 됩니다. -->
   <section class="ig" id="ig" aria-label="2026년도 중소기업지원사업 현황조사 주요 결과"></section>
   </div>
 </div>
@@ -521,12 +521,12 @@
     '<div class="ig-src">자료: 중소벤처기업부·중소벤처기업연구원, 「' + IG.year + '년도 중소기업지원사업 현황조사결과 최종보고서」 · ' +
     '예산은 세부사업 전체 예산(중앙부처 본예산, 광역지자체 지방비 기준)</div>';
 
-  // 로고는 조회 화면 머리띠의 것을 그대로 복제해 씁니다(같은 SVG 를 두 번 싣지 않게).
+  // 로고는 조회 화면 헤더의 것을 복제해 사용합니다(같은 SVG 중복 삽입 방지).
   document.addEventListener("DOMContentLoaded", () => {
     const logo = document.querySelector("#hero svg.brandlogo"), box = document.getElementById("loginLogo");
     if(!logo || !box) return;
-    // 복제본 안의 id(돋보기 렌즈 그라데이션 등)를 바꿔 둡니다. 같은 id 가 둘이면 로그인 뒤
-    // 조회 화면 로고가 숨겨진 로그인 화면 쪽 정의를 가리켜 렌즈가 깨집니다.
+    // 복제본 내부의 id(돋보기 렌즈 그라데이션 등)를 변경합니다. 같은 id 가 중복되면 로그인 후
+    // 조회 화면 로고가 숨겨진 로그인 화면의 정의를 참조해 렌즈가 깨집니다.
     const c = logo.cloneNode(true);
     c.querySelectorAll("[id]").forEach(el => {
       const o = el.id, n = o + "_login";
@@ -677,17 +677,17 @@
 <script src="config.js"></script>
 <script>
 // ===================== Supabase REST =====================
-//  라이브러리 없이 REST 를 직접 부릅니다.
+//  라이브러리 없이 REST 를 직접 호출합니다.
 //   · 로그인    POST /auth/v1/token?grant_type=password
 //   · 갱신      POST /auth/v1/token?grant_type=refresh_token
 //   · 함수 호출 POST /rest/v1/rpc/<함수이름>
 const CFG = window.SUPA || {};
 
-//  예산서 원문을 올려 둔 연도. **upload_storage.py 의 YEARS 와 같아야** 합니다 —
-//  올리지 않은 해에 📄 를 그리면 눌러도 열리지 않습니다.
+//  예산서 원문을 업로드한 연도. **upload_storage.py 의 YEARS 와 일치해야** 합니다 —
+//  업로드하지 않은 연도에 📄 를 표시하면 클릭해도 열리지 않습니다.
 const STORAGE_YEARS = ["2022", "2023", "2024", "2025", "2026", "2027"];
 const STORAGE_BUCKET = "docs";
-//  한 번에 내보낼 수 있는 최대 행수. 이보다 많으면 앞에서부터 잘라 내보내고 알려 줍니다.
+//  한 번에 내보낼 수 있는 최대 행 수. 초과하면 앞에서부터 최대 행 수까지만 내보내고 안내합니다.
 const EXPORT_MAX = 20000;
 const EXPORT_PAGE = 1000;
 const SKEY = "kosi.sb.session";
@@ -698,7 +698,7 @@ const numFmt = n => (n == null || n === "") ? "" : Number(n).toLocaleString("ko-
 function esc(s){ return String(s == null ? "" : s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 
 function saveSession(s){
-  //  만료 시각을 함께 적어 둡니다 — expires_in(초) 만으로는 다음에 열었을 때 남은 시간을 알 수 없습니다.
+  //  만료 시각을 함께 저장합니다 — expires_in(초) 만으로는 다음 접속 시 남은 시간을 알 수 없습니다.
   s.expires_at = Date.now() + (s.expires_in || 3600) * 1000;
   SESSION = s;
   try{ localStorage.setItem(SKEY, JSON.stringify(s)); }catch(e){}
@@ -712,7 +712,7 @@ function clearSession(){
   try{ localStorage.removeItem(SKEY); }catch(e){}
 }
 
-//  인증 서버의 영문 오류를 한글로 바꿉니다. 모르는 문구는 그대로 둡니다.
+//  인증 서버의 영문 오류를 한글로 변환합니다. 정의되지 않은 문구는 그대로 둡니다.
 const AUTH_MSG = [
   [/invalid login credentials/i, "이메일 또는 비밀번호가 올바르지 않습니다."],
   [/email not confirmed/i, "가입 확인이 끝나지 않았습니다. 가입 확인 메일의 링크를 누른 후 로그인합니다."],
@@ -737,7 +737,7 @@ async function authFetch(grant, body){
   return j;
 }
 
-//  토큰이 만료됐거나 1분 안에 만료되면 미리 갱신합니다.
+//  토큰이 만료되었거나 1분 이내에 만료될 예정이면 미리 갱신합니다.
 async function freshToken(){
   if(!SESSION) throw new Error("로그인이 필요합니다.");
   if(SESSION.expires_at && Date.now() < SESSION.expires_at - 60000) return SESSION.access_token;
@@ -746,7 +746,7 @@ async function freshToken(){
   return j.access_token;
 }
 
-//  Postgres 함수 호출. 401 이면 한 번만 갱신해 다시 시도합니다.
+//  Postgres 함수 호출. 401 이면 토큰을 한 번만 갱신해 재시도합니다.
 async function rpc(fn, args, retry){
   const token = await freshToken();
   const r = await fetch(CFG.url + "/rest/v1/rpc/" + fn, {
@@ -759,8 +759,8 @@ async function rpc(fn, args, retry){
     return rpc(fn, args, true);
   }
   const j = await r.json().catch(() => null);
-  //  서버 함수가 아직 새 인자(p_unlinked)를 모르면(PGRST202) 그 인자를 빼고 한 번 더 부릅니다.
-  //  setup.sql 의 gonggo_search 를 다시 실행하기 전에도 화면이 멈추지 않게 하려는 것입니다(그동안은 미연결 공고도 함께 보임).
+  //  서버 함수가 새 인자(p_unlinked)를 아직 지원하지 않으면(PGRST202) 해당 인자를 제외하고 재호출합니다.
+  //  setup.sql 의 gonggo_search 를 재실행하기 전에도 화면이 멈추지 않도록 하기 위함입니다(그동안은 미연결 공고도 함께 표시).
   if(!r.ok && j && j.code === "PGRST202" && args && "p_unlinked" in args){
     GG_UNLINKED_UNSUPPORTED = true;
     const a2 = Object.assign({}, args); delete a2.p_unlinked;
@@ -772,17 +772,17 @@ async function rpc(fn, args, retry){
 let GG_UNLINKED_UNSUPPORTED = false;
 
 // ===================== 열 정의 (탭별) =====================
-//  오프라인 앱(template.html) 의 COLS 를 이식했습니다. 원문 파일은 Storage 에 올려 두고
-//  이름 옆 📄 로 받습니다(세부사업=예산서 · 공고정보=공고문 · 전부처=사업설명서).
-//  opt:true = '항목 추가' 칩으로 켜고 끕니다. grp 없음/"policy" → 사업정보, "budget" → 예산,
-//  "perf" → 성과평가. local/central 은 그 구분(지자체/중앙부처)에서만 칩을 보여줍니다.
-//  private 버킷이라 링크를 미리 걸 수 없습니다. 누르는 순간 짧게 유효한 주소를 받아 내려받습니다.
-//  세 가지 파일이 한 버킷(docs) 안에 앞머리로 나뉘어 있습니다: sme_budget/ · gonggo/ · all_budget/ · perf/
-//  (2026-12-27 budget/ → sme_budget/, allbiz/ → all_budget/ 로 바꿈. supabase/storage_prefix_rename.sql)
+//  오프라인 앱(template.html) 의 COLS 를 이식했습니다. 원문 파일은 Storage 에 업로드해 두고
+//  이름 옆 📄 로 내려받습니다(세부사업=예산서 · 공고정보=공고문 · 전부처=사업설명서).
+//  opt:true = '항목 추가' 칩으로 표시 여부를 전환합니다. grp 없음/"policy" → 사업정보, "budget" → 예산,
+//  "perf" → 성과평가. local/central 은 해당 구분(지자체/중앙부처)에서만 칩을 표시합니다.
+//  private 버킷이므로 링크를 미리 생성할 수 없습니다. 클릭 시 단기간 유효한 주소를 발급받아 내려받습니다.
+//  네 종류의 파일이 한 버킷(docs) 안에 접두어(prefix)로 구분되어 있습니다: sme_budget/ · gonggo/ · all_budget/ · perf/
+//  (2026-12-27 budget/ → sme_budget/, allbiz/ → all_budget/ 로 변경. supabase/storage_prefix_rename.sql)
 async function budgetDocUrl(key, filename){
   const token = await freshToken();
-  //  키는 DB 의 '예산서키' 열에 있습니다(ASCII). Storage 는 한글 키를 받지 않아
-  //  파일명을 해시한 키로 올려 두고, 원래 이름은 아래 download 로 되살립니다.
+  //  키는 DB 의 '예산서키' 열에 있습니다(ASCII). Storage 는 한글 키를 허용하지 않아
+  //  파일명을 해시한 키로 업로드하고, 원래 파일명은 아래 download 로 복원합니다.
   const path = key.split("/").map(encodeURIComponent).join("/");
   const r = await fetch(CFG.url + "/storage/v1/object/sign/" + STORAGE_BUCKET + "/" + path, {
     method: "POST",
@@ -791,11 +791,11 @@ async function budgetDocUrl(key, filename){
   });
   const j = await r.json().catch(() => null);
   if(!r.ok || !j || !j.signedURL) throw new Error((j && (j.message || j.error)) || "파일 주소를 받지 못했습니다.");
-  //  받은 값은 /storage/v1 아래의 경로입니다. download 를 붙이면 원래 파일명으로 저장됩니다.
+  //  반환값은 /storage/v1 하위 경로입니다. download 를 붙이면 원래 파일명으로 저장됩니다.
   return CFG.url + "/storage/v1" + j.signedURL + "&download=" + encodeURIComponent(filename);
 }
 
-//  📄 한 번 = 하루 한도에서 1개. 한도는 DB 에서 셉니다(화면에서 세면 새로고침으로 넘어갑니다).
+//  📄 1회 = 일일 한도에서 1회 차감. 한도는 DB 에서 집계합니다(화면에서 집계하면 새로고침으로 우회됩니다).
 async function onDocClick(ev, key, filename){
   ev.preventDefault();
   try{
@@ -816,10 +816,10 @@ async function onDocClick(ev, key, filename){
   }
 }
 
-//  세부사업명 옆 📄 — 중앙부처이고, 파일명이 있고, **올려 둔 연도**일 때만 그립니다.
-//  파일 📄 공통 - 키가 있고 **올려 둔 연도**일 때만 그립니다.
-//  key 는 DB 의 키 열(ASCII), name 은 원래 이름입니다. 공고는 이름 앞에 날짜 폴더가 붙어 있어
-//  마지막 조각만 떼어 내려받는 이름으로 씁니다.
+//  세부사업명 옆 📄 — 중앙부처이고, 파일명이 있으며, **업로드한 연도**일 때만 표시합니다.
+//  파일 📄 공통 - 키가 있고 **업로드한 연도**일 때만 표시합니다.
+//  key 는 DB 의 키 열(ASCII), name 은 원래 파일명입니다. 공고는 파일명 앞에 날짜 폴더가 붙어 있어
+//  마지막 경로 요소만 분리해 내려받을 파일명으로 사용합니다.
 function fileIcon(key, name, tip){
   if(!key || !name) return "";
   const base = String(name).split("/").pop();
@@ -836,8 +836,8 @@ function docIcon(r){
 }
 
 //  지자체 세부사업명은 지방재정365 '세부사업별 세출현황 > 세부사업 프로필' 로 연결합니다.
-//  값 모양: '자치단체코드|세부사업코드|회계연도|조회일자' (조회일자는 수집 시점)
-//  오프라인 앱(template.html) 의 LOFIN_URL 과 같은 규칙입니다 - 한쪽만 고치면 어긋납니다.
+//  값 형식: '자치단체코드|세부사업코드|회계연도|조회일자' (조회일자는 수집 시점)
+//  오프라인 앱(template.html) 의 LOFIN_URL 과 같은 규칙입니다 - 한쪽만 수정하면 불일치가 생깁니다.
 const LOFIN_URL = v => {
   const p = String(v || "").split("|");
   return (p.length === 4 && p[0] && p[1])
@@ -847,22 +847,22 @@ const LOFIN_URL = v => {
     : "";
 };
 
-//  지방재정365 🔗 (지자체 세부사업). 이름은 상세 팝업을 열고, 바깥 연결은 이 아이콘이 맡습니다.
+//  지방재정365 🔗 (지자체 세부사업). 이름은 상세 팝업을 열고, 외부 링크는 이 아이콘이 담당합니다.
 function lofinIcon(r){
   const u = r.gubun === "지자체" ? LOFIN_URL(r["지방재정365"]) : "";
   return u ? "<a class='doc lofin' href=\"" + esc(u) + "\" target=\"_blank\" rel=\"noopener\""
     + " title=\"지방재정365 세부사업별 세출현황 보기(인터넷 필요)\">🔗</a>" : "";
 }
 
-//  사업명 → 상세 팝업 링크. i 는 지금 쪽(LAST.rows)의 행 번호, kind 는 "sebu"(세부사업)·"nae"(내역사업).
+//  사업명 → 상세 팝업 링크. i 는 현재 페이지(LAST.rows)의 행 번호, kind 는 "sebu"(세부사업)·"nae"(내역사업).
 function bizLink(text, i, kind){
   const tip = kind === "nae" ? "내역사업 상세정보 보기" : "세부사업 상세정보 보기";
   return "<a class='bizlink' href='#' title='" + tip + "' onclick=\"openBizFromRow(event," + i + ",'" + kind + "')\">"
     + esc(text) + "</a>";
 }
 
-//  세부사업명 칸 - 이름을 누르면 상세 팝업. 지자체는 지방재정365 로 연결(🔗), 중앙부처는 예산서 내려받기(📄).
-//  세부사업 탭과 내역사업 탭이 같이 씁니다.
+//  세부사업명 칸 - 이름 클릭 시 상세 팝업. 지자체는 지방재정365 로 연결(🔗), 중앙부처는 예산서 내려받기(📄).
+//  세부사업 탭과 내역사업 탭에서 공통으로 사용합니다.
 function sebuNameCell(r, i){
   const nm = bizLink(r["세부사업명"], i, "sebu");
   if(r.gubun === "지자체") return "<td class='name'>" + nm + lofinIcon(r) + "</td>";
@@ -878,7 +878,7 @@ function gonggoDocIcon(r){
 //  전부처 탭 - 재정사업 사업설명서
 function allDocIcon(r){
   if(STORAGE_YEARS.indexOf(String(r.year)) === -1) return "";
-  //  국회확정 줄의 사업설명서는 이름이 맞는 정부안 사업설명서입니다(국회확정본은 아직 수집 전).
+  //  국회확정 행의 사업설명서는 사업명이 일치하는 정부안 사업설명서입니다(국회확정본은 미수집).
   return fileIcon(r["예산서키"], r["예산서"], r["예산구분"] === "국회확정" ? "정부안 사업설명서 내려받기(국회확정본 미수집)" : "사업설명서 내려받기");
 }
 function stageTag(r){
@@ -889,17 +889,17 @@ function stageTag(r){
 }
 
 //  당해년도 추경 값 + 차수·날짜 꼬리표 (예: '2차 · 10.12 의결').
-//  'N회'만 쓰면 누적 N번인지 N번째인지 헷갈려 '차'로 적고, 날짜를 붙입니다(2026-12-16).
+//  'N회'로 쓰면 누적 N번인지 N번째인지 모호하므로 '차'로 표기하고 날짜를 덧붙입니다(2026-12-16).
 //  날짜는 chugyeong_doc 의 의결일, 없으면 게시일('게시'), 둘 다 없으면 생략합니다.
-//  제출안(의회 의결 전)은 점선 꼬리표로 알립니다. 마우스를 올리면 차수별 이력이 보입니다.
+//  제출안(의회 의결 전)은 점선 꼬리표로 표시합니다. 마우스를 올리면 차수별 이력이 표시됩니다.
 function cgDate(d, full){
   if(!d) return "";
   const p = String(d).slice(0, 10).split("-");
   return full ? p.join(".") : p[1] + "." + p[2];
 }
 function cgSigned(v){ return v == null ? "" : (Number(v) > 0 ? "+" : "") + numFmt(v); }
-//  전남광주통합특별시(광주·전남 사업)는 이력의 차수가 '광주 1'·'통합 2'처럼 글자이므로
-//  마지막 이력의 차수를 꼬리표에 씁니다(2026-12-27, supabase/chugyeong_gwangju_jeonnam.sql).
+//  전남광주통합특별시(광주·전남 사업)는 이력의 차수가 '광주 1'·'통합 2'처럼 문자이므로
+//  마지막 이력의 차수를 꼬리표에 표시합니다(2026-12-27, supabase/chugyeong_gwangju_jeonnam.sql).
 function cgLabel(r, full){
   if(!r["추경회차"]) return "";
   const pending = /제출/.test(r["추경상태"] || "");
@@ -952,10 +952,10 @@ function bmCgSec(r){
   return bmSec("당해년도 추경 이력", t + "<div class='bm-note'>시도 추경 세출예산사업명세서에는 대개 예산이 바뀐 사업만 실리므로, " +
     "이 사업이 없는 차수는 표시하지 않습니다. 날짜는 의결일이며, 의결일이 확인되지 않은 차수는 게시일을 적거나 비워 두었습니다.</div>", h.length);
 }
-//  평가등급 — 한 칸(2026-12-17: 평가 연도별 칸 → 다시 '평가등급' 한 칸).
+//  평가등급 — 단일 열(2026-12-17: 평가 연도별 열 → 다시 '평가등급' 단일 열).
 //  평가등급은 2024·2025·2026년도 중소기업지원사업 성과평가 결과입니다(supabase/perf_grade.sql).
-//  평가 연도 = 자료 연도 + 1. 행마다 그 행 연도 사업을 대상으로 한 평가를 쓰고(2025년 행 → 2026년도 평가),
-//  없으면 가까운 연도의 평가를 씁니다(서버의 평가등급_연계·평가자료연도·평가보고서키). 평가 보고서가 있으면 📄 로 받습니다. 표에는 연도 꼬리표를 달지 않습니다(2026-12-17).
+//  평가 연도 = 자료 연도 + 1. 각 행에는 해당 연도 사업을 대상으로 한 평가를 표시하고(2025년 행 → 2026년도 평가),
+//  없으면 가장 가까운 연도의 평가를 표시합니다(서버의 평가등급_연계·평가자료연도·평가보고서키). 평가 보고서가 있으면 📄 로 내려받습니다. 표에는 연도 꼬리표를 붙이지 않습니다(2026-12-17).
 function evalPick(r){
   if(!r["평가등급_연계"]) return null;
   const y = r["평가자료연도"] != null ? Number(r["평가자료연도"]) + 1 : null;
@@ -974,14 +974,14 @@ function evalVal(r){
 }
 function tagCell(v, cls){ return v ? "<span class='tag" + (cls?" "+cls:"") + "'>" + esc(v) + "</span>" : ""; }
 function linesCell(v){ return String(v || "").split("\n").map(esc).join("<br>"); }
-//  지원내용(공고): 문구마다 한 줄(- ), 문구 안에 ' - ' 로 이어 쓴 하위 항목은 줄을 나눠 들여 씁니다(· ).
-//  앞이 띄어 쓰인 '-' 를 나눕니다(' -지식산업센터…' 처럼 뒤가 붙은 것 포함). 'R&D-연계' 같은 붙임표는 그대로.
+//  지원내용(공고): 문구마다 한 줄(- ), 문구 안에 ' - ' 로 이어진 하위 항목은 줄을 나눠 들여씁니다(· ).
+//  앞에 공백이 있는 '-' 에서 나눕니다(' -지식산업센터…' 처럼 뒤에 공백이 없는 경우 포함). 'R&D-연계' 같은 붙임표는 유지.
 //  오프라인판 ggContCell 과 같은 규칙.
-//  예산 산출근거: 원문 줄은 그대로, 한 줄 안의 '- (내용)'·'- (산출)' 같은 항목은 나눠 한 단 들여 씁니다.
-//  줄 머리·공백 뒤, 또는 '%' ')' '원' 바로 뒤의 '- ' 를 나누고, 뒤가 '→'(줄표)·숫자(범위)면 그대로 둡니다.
+//  예산 산출근거: 원문 줄바꿈은 유지하고, 한 줄 안의 '- (내용)'·'- (산출)' 같은 항목은 분리해 한 단계 들여씁니다.
+//  줄 맨 앞·공백 뒤, 또는 '%' ')' '원' 바로 뒤의 '- ' 에서 나누고, 뒤가 '→'(줄표)·숫자(범위)이면 그대로 둡니다.
 //  오프라인판 calcCell 과 같은 규칙.
 const CALC_SPLIT = /(?:\s+|(?<=[%)원]))-\s+(?![→\d])|(?<=\S)-\s+(?=\()/;   // '요구- (산출)' 도 나눔
-const CALC_HEAD  = /^-\s+(?![→\d])/;                 // 줄 머리의 항목 표시 '- '
+const CALC_HEAD  = /^-\s+(?![→\d])/;                 // 줄 맨 앞의 항목 기호 '- '
 function calcCell(v){ return "<td class='sub calc'>" + calcHtml(v) + "</td>"; }
 function calcHtml(v){
   const out = [];
@@ -1007,7 +1007,7 @@ const GONGGO_URL = id => !id ? ""
   : /^IRIS_/.test(id) ? "https://www.iris.go.kr/contents/retrieveBsnsAncmView.do?ancmId=" + encodeURIComponent(id.slice(5))
   : "";
 
-//  공고와 사업의 연결 근거(DB 매핑출처 값)를 화면용 말로 바꿉니다. 모르는 값은 그대로.
+//  공고와 사업의 연결 근거(DB 매핑출처 값)를 화면 표시용 문구로 변환합니다. 정의되지 않은 값은 그대로.
 const GG_MAP_LABEL = {"미매핑": "미연결", "자동(높음)": "자동 연결(신뢰도 높음)", "자동(보통)": "자동 연결(신뢰도 보통)",
                       "자동(낮음)": "자동 연결(신뢰도 낮음)", "확정(매핑목록)": "확정(연결 목록)", "확정(수동)": "확정(수동 확인)"};
 function ggMapLabel(v){ return v == null ? "" : (GG_MAP_LABEL[v] || v); }
@@ -1055,10 +1055,10 @@ const COLS = {
     {key:"예산증감액", label:"예산 증감액(백만원)", opt:true, grp:"budget", num:true, central:true, chip:"예산 증감액"},
     {key:"국비합", label:"국비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"국비"},
     {key:"지방비합", label:"지방비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"지방비"},
-    //  당해년도 추경(2026-12-16) — 시도 추경 세출예산사업명세서(chugyeong_budget)에서 이름으로 짝지은 값.
-    //  명세서에는 예산이 바뀐 사업만 실려, 없는 사업은 빈칸입니다(본예산으로 채우지 않음). supabase/chugyeong_sebu.sql
+    //  당해년도 추경(2026-12-16) — 시도 추경 세출예산사업명세서(chugyeong_budget)에서 사업명으로 매칭한 값.
+    //  명세서에는 예산이 변경된 사업만 수록되므로, 명세서에 없는 사업은 빈칸입니다(본예산으로 채우지 않음). supabase/chugyeong_sebu.sql
     //  중앙부처(2026-12-19) — 예산은 열린재정 세목 예산편성현황(추경포함)의 국회확정, 기금은 열린재정 월별 집행현황(2026.10) 예산액, 없으면 2027 정부안 예산서의 전년추경.
-    //  (2026-12-26) 추경에서 금액이 바뀌지 않은 사업은 지자체처럼 빈칸입니다(biz_chugyeong_all 에서 추경증감 = 0 제외). supabase/chugyeong_central_sebu.sql
+    //  (2026-12-26) 추경에서 금액이 변경되지 않은 사업은 지자체처럼 빈칸입니다(biz_chugyeong_all 에서 추경증감 = 0 제외). supabase/chugyeong_central_sebu.sql
     {key:"당해추경", label:"당해년도 추경(백만원)", opt:true, grp:"budget", num:true, chip:"당해년도 추경",
      csvAfter:[{label:"당해년도 추경 차수", val:r=>r["당해추경"] != null && r["추경회차"] ? cgLabel(r, true) : ""}],
      cell:r=>"<td class='num'>"+chugyeongHtml(r)+"</td>"},
@@ -1082,7 +1082,7 @@ const COLS = {
     {key:"공고지원내용", label:"지원내용(공고)", opt:true, nosort:true, cls:"sub", chip:"지원내용(공고)",
      cell:r=>ggContCell(r["공고지원내용"])},
     {key:"수혜대상", label:"사업수혜대상", opt:true},
-    //  지원대상(공고) — 연계 기업마당 공고들의 '지원대상'을 내역사업별로 모은 값(biz."공고지원대상", 2026-12-02)
+    //  지원대상(공고) — 연계된 기업마당 공고의 '지원대상'을 내역사업별로 집계한 값(biz."공고지원대상", 2026-12-02)
     {key:"공고지원대상", label:"지원대상(공고)", opt:true, nosort:true, cls:"sub", chip:"지원대상(공고)",
      cell:r=>ggContCell(r["공고지원대상"])},
     {key:"세부추진기관", label:"사업시행주체", opt:true},
@@ -1110,13 +1110,13 @@ const COLS = {
      cell:(r,i)=>"<td class='name'>"+(r["내역사업명"]&&r["세부사업명"]?bizLink(r["내역사업명"], i, "nae"):esc(r["내역사업명"]))+"</td>"},
     {key:"공고명", label:"공고명", cls:"name", cell:gonggoNameCell,
      csvAfter:[{label:"공고 링크", val:r=>GONGGO_URL(r["링크ID"] || r["공고ID"] || "")}]},
-    //  공고를 어디서 가져왔는지(2026-12-02): 기업마당 · IRIS(범부처 R&D 공고).
-    //  2020~2025 일괄 자료(공고ID 'ARC_…')도 출처는 기업마당이라 따로 표시하지 않습니다.
-    //  양쪽에 다 올라온 공고는 기업마당 행만 싣고 출처도 '기업마당'(2026-12-02 사용자 결정).
+    //  공고 수집 출처(2026-12-02): 기업마당 · IRIS(범부처 R&D 공고).
+    //  2020~2025 일괄 자료(공고ID 'ARC_…')도 출처가 기업마당이므로 별도로 표시하지 않습니다.
+    //  양쪽에 모두 게시된 공고는 기업마당 행만 수록하고 출처도 '기업마당'으로 표시(2026-12-02 사용자 결정).
     {key:"공고출처", label:"공고 출처", cls:"sub",
      cell:r=>"<td class='sub'>"+(r["공고출처"]?tagCell(r["공고출처"], /IRIS/.test(r["공고출처"])?"g":""):"")+"</td>"},
-    //  공고문 원문 내려받기. 화면에는 📄 하나만, 내보내기(CSV)에는 파일 이름이 들어갑니다.
-    //  파일이 없는 행은 빈칸입니다 - 아이콘이 보이면 반드시 열립니다.
+    //  공고문 원문 내려받기. 화면에는 📄 아이콘만, 내보내기(CSV)에는 파일명이 들어갑니다.
+    //  파일이 없는 행은 빈칸입니다 - 아이콘이 표시되면 반드시 열립니다.
     {key:"공고문", label:"공고문", csvLabel:"공고문 파일명", nosort:true,
      val:r=>(r["공고문"] || "").split("/").pop(),
      cell:r=>"<td class='file'>"+gonggoDocIcon(r).trim()+"</td>"},
@@ -1129,7 +1129,7 @@ const COLS = {
      val:r=>ggMapLabel(r["매핑출처"]), cell:r=>"<td class='sub'>"+esc(ggMapLabel(r["매핑출처"]))+"</td>"},
   ],
   전부처: [
-    //  2027년은 **정부안**과 **국회확정**이 함께 있어 줄마다 단계 꼬리표를 답니다(예산구분, allbiz_confirm.sql).
+    //  2027년은 **정부안**과 **국회확정**이 함께 있어 행마다 단계 꼬리표를 붙입니다(예산구분, allbiz_confirm.sql).
     {key:"year", label:"연도",
      cell:r=>"<td>"+esc(r.year)+stageTag(r)+"</td>",
      csvAfter:[{key:"예산구분", label:"예산 단계"}]},
@@ -1151,8 +1151,8 @@ const COLS = {
 };
 
 const DEFAULT_SORT = {세부:"세부예산", 내역:"내역예산", 공고:"공고명", 전부처:"예산"};
-//  검색 대상 기본값. 공고정보 탭은 **공고명**으로 찾는 일이 많아 그것을 기본으로 둡니다.
-//  초기화도 이 함수를 써야 합니다 - 선언과 되돌리기가 어긋나면 초기화가 반쪽이 됩니다.
+//  검색 대상 기본값. 공고정보 탭은 **공고명**으로 검색하는 경우가 많아 이를 기본값으로 합니다.
+//  초기화 시에도 이 함수를 사용해야 합니다 - 선언과 초기화 값이 어긋나면 초기화가 불완전해집니다.
 const DEFAULT_SEARCH_FIELDS = () => ({기본: new Set(["name"]), 공고: new Set(["gonggomyeong"])});
 const DEFAULT_EXTRA = () => ({세부:new Set(["세부분야"]), 내역:new Set(["세부분야","내역분야"]), 공고:new Set(), 전부처:new Set()});
 const SEARCH_FIELDS = {
@@ -1161,9 +1161,9 @@ const SEARCH_FIELDS = {
 };
 
 // ===================== 상태 =====================
-//  전부처 탭 '예산 단계' 기본값. 2023~2026년 줄은 단계가 없어(null) 이 거르개와 관계없이 늘 보입니다.
+//  전부처 탭 '예산 단계' 기본값. 2023~2026년 행은 단계가 없어(null) 이 필터와 관계없이 항상 표시됩니다.
 const DEFAULT_STAGE = () => new Set(["국회확정"]);
-//  탭별 최신 연도 — 탭을 옮길 때 그 탭 자료의 가장 늦은 연도를 고릅니다
+//  탭별 최신 연도 — 탭 전환 시 해당 탭 자료의 최신 연도를 선택합니다
 //  (세부·내역·공고 = 중앙부처·지자체 2026년, 전부처 재정사업 = 2027년, 2026-12-17).
 function latestYears(F){ return new Set(F && F.years && F.years.length ? [Math.max(...F.years)] : []); }
 
@@ -1176,13 +1176,13 @@ const state = {
   stageA: DEFAULT_STAGE(),   // 전부처: 예산 단계(2027년은 정부안·국회확정이 함께 있음 — 기본 국회확정)
   q: "",
   searchFields: DEFAULT_SEARCH_FIELDS(),
-  ggUnlinked: false,        // 공고정보 탭: 사업 미연결 공고도 보기(기본은 연결된 공고만, 2026-12-02)
+  ggUnlinked: false,        // 공고정보 탭: 사업 미연결 공고 포함 여부(기본은 연결된 공고만, 2026-12-02)
   sort: "세부예산", desc: true,
   page: 1, size: 20,
   extraCols: DEFAULT_EXTRA(),
 };
 
-let META = {years:[], gubuns:[]};                 // rail 을 만드는 데만 씁니다(biz_filters 결과)
+let META = {years:[], gubuns:[]};                 // rail 생성에만 사용합니다(biz_filters 결과)
 const filterCache = {};                            // 탭군(세부/내역=biz, 공고, 전부처)별 필터 목록 캐시
 const FILTER_FN = {세부:"biz_filters", 내역:"biz_filters", 공고:"gonggo_filters", 전부처:"allbiz_filters"};
 async function ensureFilters(mode){
@@ -1231,9 +1231,9 @@ function buildRail(){
   fg.appendChild(fb); box.appendChild(fg);
 }
 
-// ===================== 드롭다운 거르개(연도/소관/세부분야/내역분야) =====================
-//  CLAUDE.md 의 함정 메모: display:grid 가 [hidden] 을 이깁니다 — 그래서 .picker.fold 를 열 때는
-//  hidden 속성을 지우고 닫을 때는 다시 붙입니다(display 스타일을 직접 건드리지 않습니다).
+// ===================== 드롭다운 필터(연도/소관/세부분야/내역분야) =====================
+//  CLAUDE.md 의 주의사항: display:grid 가 [hidden] 보다 우선합니다 — 따라서 .picker.fold 를 열 때는
+//  hidden 속성을 제거하고 닫을 때는 다시 추가합니다(display 스타일은 직접 변경하지 않습니다).
 function closeAllPickers(){
   document.querySelectorAll(".picker.fold").forEach(p => p.setAttribute("hidden",""));
   document.querySelectorAll(".pickbtn").forEach(b => b.setAttribute("aria-expanded","false"));
@@ -1392,7 +1392,7 @@ function buildHead(){
 }
 
 // ===================== 하루 제한 · 내보내기 =====================
-//  남은 횟수는 DB 에서 받아 보여 줍니다(표시용일 뿐, 실제 판단도 DB 가 합니다).
+//  남은 횟수는 DB 에서 조회해 표시합니다(표시용이며, 실제 판단도 DB 가 합니다).
 async function refreshQuota(){
   try{
     const q = await rpc("dl_status", {});
@@ -1424,14 +1424,14 @@ async function exportCsv(){
   }
   refreshQuota();
 
-  //  내보내기에만 붙는 열(csvAfter)을 화면 열 바로 뒤에 펼칩니다. 예: 전부처 '예산 단계', 공고 '공고 링크'.
+  //  내보내기 전용 열(csvAfter)을 화면 열 바로 뒤에 추가합니다. 예: 전부처 '예산 단계', 공고 '공고 링크'.
   const cols = curCols().flatMap(c => [c].concat(c.csvAfter || []));
   const want = Math.min(total, EXPORT_MAX);
   const rows = [];
   btn.disabled = true;
   const label = btn.textContent;
   try{
-    //  서버는 쪽 단위로만 주므로 나눠 받아 잇습니다. 한 번에 다 달라고 하면 응답이 너무 큽니다.
+    //  서버는 페이지 단위로만 반환하므로 나눠 받아 이어 붙입니다. 한 번에 전체를 요청하면 응답이 너무 커집니다.
     for(let off = 0; off < want; off += EXPORT_PAGE){
       btn.textContent = "내보내는 중… " + Math.min(off + EXPORT_PAGE, want).toLocaleString("ko-KR") +
                         "/" + want.toLocaleString("ko-KR");
@@ -1443,7 +1443,7 @@ async function exportCsv(){
     }
     const head = cols.map(c => csvCell(c.csvLabel || c.label)).join(",");
     const body = rows.map(r => cols.map(c => csvCell(c.val ? c.val(r) : r[c.key])).join(",")).join("\r\n");
-    //  엑셀이 한글을 깨뜨리지 않게 맨 앞에 BOM 을 넣습니다.
+    //  엑셀에서 한글이 깨지지 않도록 맨 앞에 BOM 을 넣습니다.
     //  (Supabase 로 올리는 CSV 는 반대로 BOM 을 넣지 않습니다 — 목적이 다릅니다.)
     const blob = new Blob(["\uFEFF" + head + "\r\n" + body], {type: "text/csv;charset=utf-8;"});
     const url = URL.createObjectURL(blob);
@@ -1478,7 +1478,7 @@ function buildArgsBase(){
   };
 }
 
-//  탭별 검색 함수 이름과 인자를 한 곳에서 만듭니다 — 화면과 내보내기가 같은 조건을 쓰게 하려고.
+//  탭별 검색 함수 이름과 인자를 한 곳에서 생성합니다 — 화면과 내보내기가 같은 조건을 사용하도록 하기 위함입니다.
 function buildQuery(limit, offset){
   const base = Object.assign(buildArgsBase(), {p_limit: limit, p_offset: offset});
   if(state.mode==="전부처"){
@@ -1534,7 +1534,7 @@ async function search(resetPage){
   }
 }
 
-// ===================== 화면 그리기 =====================
+// ===================== 화면 렌더링 =====================
 const UNIT_LABEL = {세부:"세부사업", 내역:"내역사업", 공고:"공고", 전부처:"재정사업"};
 function buildKpis(){
   const total = Number(LAST.total || 0);
@@ -1555,7 +1555,7 @@ function renderRows(){
       : "<td class='" + (c.num ? "num" : (c.cls || "")) + "'>" +
         (c.num ? numFmt(r[c.key]) : esc(c.val ? c.val(r) : r[c.key])) + "</td>").join("") + "</tr>").join("");
   $("#empty").style.display = rows.length ? "none" : "block";
-  if(!rows.length) $("#empty").textContent = "조건에 맞는 자료가 없습니다.";   // 앞선 오류 문구가 남지 않게
+  if(!rows.length) $("#empty").textContent = "조건에 맞는 자료가 없습니다.";   // 이전 오류 문구가 남지 않도록
 }
 function renderPager(){
   const total = Number(LAST.total || 0);
@@ -1584,13 +1584,13 @@ function renderPager(){
 function renderAll(){ buildKpis(); renderRows(); renderPager(); }
 
 // ===================== 사업 상세 팝업 =====================
-//  세부사업명·내역사업명을 누르면 그 사업에 들어 있는 항목을 한 화면에 모아 보여 줍니다.
-//  · 세부사업 = biz_sebu 한 줄 + 그 아래 내역사업 목록 + 연계 공고 목록
-//  · 내역사업 = biz 한 줄(내역 항목 + 상위 세부사업 항목) + 연계 공고 목록
+//  세부사업명·내역사업명을 클릭하면 해당 사업의 항목을 한 화면에 모아 표시합니다.
+//  · 세부사업 = biz_sebu 1행 + 그 아래 내역사업 목록 + 연계 공고 목록
+//  · 내역사업 = biz 1행(내역 항목 + 상위 세부사업 항목) + 연계 공고 목록
 //  서버 함수는 새로 만들지 않고 탭별 검색 함수(sebu_search·naeyeok_search·gonggo_search)를
-//  이름으로 불러 **이름이 똑같은 줄만** 화면에서 고릅니다. 사업은 (연도·구분·소관·세부사업명)으로 갈립니다
+//  이름으로 호출해 **이름이 정확히 일치하는 행만** 화면에서 선별합니다. 사업은 (연도·구분·소관·세부사업명)으로 구분합니다
 //  — biz_sebu 뷰의 GROUP BY 와 같습니다.
-//  비어 있는 항목은 그리지 않습니다(빈칸 = 자료 없음, 표와 같은 뜻).
+//  비어 있는 항목은 표시하지 않습니다(빈칸 = 자료 없음, 표와 동일).
 const BM = {stack: [], seq: 0, pfSeq: 0};
 const BM_LIMIT = 500;
 
@@ -1599,8 +1599,8 @@ function bmKeyOf(r){
           amt: r["세부예산"] == null ? null : r["세부예산"],
           nae: r["내역사업명"] || null, id: r.id || null};
 }
-//  같은 소관·이름의 세부사업이 둘일 때(예: 2025 경기 중소기업운전자금지원)는 세부예산으로 구분합니다
-//  (supabase/biz_sebu_split.sql). 세부예산을 모르는 쪽이 있으면 이름만 봅니다.
+//  같은 소관·사업명의 세부사업이 두 개일 때(예: 2025 경기 중소기업운전자금지원)는 세부예산으로 구분합니다
+//  (supabase/biz_sebu_split.sql). 어느 한쪽의 세부예산이 없으면 이름만 비교합니다.
 function bmSameSebu(a, k){
   return String(a.year) === String(k.year) && a["소관"] === k.somewon && a["세부사업명"] === k.sebu
       && (!k.gubun || !a.gubun || a.gubun === k.gubun)
@@ -1625,15 +1625,15 @@ async function bmFetchNae(k){
   const rows = ((res && res.rows) || []).filter(r => bmSameSebu(r, k) && r["내역사업명"] === k.nae);
   return (k.id && rows.find(r => r.id === k.id)) || rows[0] || null;
 }
-//  성과평가 결과 — 세부사업 단위 값입니다. 같은 소관·세부사업명의 모든 연도 행에서 평가이력을 모읍니다
-//  (보고 있는 세부사업 행의 평가이력도 bmEvalSec 에서 합칩니다).
+//  성과평가 결과 — 세부사업 단위 값입니다. 같은 소관·세부사업명의 모든 연도 행에서 평가이력을 수집합니다
+//  (현재 세부사업 행의 평가이력도 bmEvalSec 에서 병합합니다).
 async function bmFetchEval(k){
   if(k.gubun !== "중앙부처") return [];
   const res = await rpc("naeyeok_search", Object.assign(bmArgs(k, k.sebu, {p_sort: "year", p_desc: true}), {p_years: null}));
-  //  각 행의 평가이력(그 사업의 모든 평가, supabase/perf_grade.sql)을 모읍니다.
+  //  각 행의 평가이력(해당 사업의 모든 평가, supabase/perf_grade.sql)을 수집합니다.
   return bmEvalMerge([], ((res && res.rows) || []).filter(r => r["소관"] === k.somewon && r["세부사업명"] === k.sebu));
 }
-//  평가 목록 합치기 — 행들의 평가이력 [{y,g,p,k}] 와 (옛 판) 평가등급_연계 를 같은 연도·등급·보고서끼리 하나로.
+//  평가 목록 병합 — 각 행의 평가이력 [{y,g,p,k}] 와 (구버전) 평가등급_연계 를 연도·등급·보고서가 같은 항목끼리 하나로 합칩니다.
 function bmEvalMerge(list, rows){
   const seen = {};
   const add = e => { if(!e || !bmHas(e.grade)) return;
@@ -1644,7 +1644,7 @@ function bmEvalMerge(list, rows){
     if(!r) return;
     let h = r["평가이력"];
     if(typeof h === "string"){ try{ h = JSON.parse(h); }catch(_){ h = null; } }
-    //  s: '추이' = 성과평가 등급 추이 자료(2019~2026년도, 보고서 없음, a = 그해 평가 분야). supabase/perf_trend_link.sql
+    //  s: '추이' = 성과평가 등급 추이 자료(2019~2026년도, 보고서 없음, a = 해당 연도 평가 분야). supabase/perf_trend_link.sql
     (Array.isArray(h) ? h : []).forEach(x => add({year: x.y, grade: x.g, report: x.p || "", docKey: x.k || "",
                                                   area: x.a || "", trend: x.s === "추이"}));
     if(bmHas(r["평가등급_연계"])) add({year: r["평가자료연도"], grade: r["평가등급_연계"],
@@ -1663,8 +1663,8 @@ async function bmFetchGonggo(k, byNae){
   return ((res && res.rows) || []).filter(r => bmSameSebu(r, k) && (!byNae || r["내역사업명"] === k.nae));
 }
 
-//  표의 한 줄에서 엽니다. 그 탭의 줄이 곧 그 사업의 전체 자료이면(세부 탭의 세부사업, 내역 탭의 내역사업)
-//  다시 받지 않고 그대로 씁니다.
+//  표의 행에서 엽니다. 해당 탭의 행이 곧 그 사업의 전체 자료이면(세부 탭의 세부사업, 내역 탭의 내역사업)
+//  다시 조회하지 않고 그대로 사용합니다.
 function openBizFromRow(ev, i, kind){
   ev.preventDefault();
   const r = (LAST.rows || [])[i];
@@ -1688,7 +1688,7 @@ function bmOpenNae(idx){
 function bmOpenParent(){
   const cur = BM.stack[BM.stack.length-1];
   if(!cur) return;
-  //  세부사업 화면에서 내역으로 들어온 경우라면 새로 받지 말고 돌아갑니다.
+  //  세부사업 화면에서 내역사업으로 진입한 경우에는 다시 조회하지 않고 이전 화면으로 돌아갑니다.
   const prev = BM.stack[BM.stack.length-2];
   if(prev && prev.kind === "sebu" && bmSameSebu({year: prev.key.year, gubun: prev.key.gubun, "소관": prev.key.somewon, "세부사업명": prev.key.sebu}, cur.key)){
     bmBack(); return;
@@ -1701,12 +1701,12 @@ document.addEventListener("keydown", e => {
   if(e.key === "Escape" && !$("#bizModal").hasAttribute("hidden")) bmClose();
 });
 
-// ---- 그리기 도구 ----
+// ---- 렌더링 도구 ----
 const bmHas = v => v != null && String(v).trim() !== "";
 const bmTxt = v => bmHas(v) ? linesCell(String(v).trim()) : "";
 const bmNum = (v, unit) => bmHas(v) && !isNaN(Number(v))
   ? numFmt(v) + (unit ? " <small style='color:var(--muted);font-weight:600'>" + unit + "</small>" : "") : bmTxt(v);
-//  항목 목록 → 2단 표. wide 항목 앞에서 한 칸이 비면 바로 앞 항목을 넓혀 빈 칸이 남지 않게 합니다.
+//  항목 목록 → 2단 표. wide 항목 앞에 한 칸이 비면 바로 앞 항목을 확장해 빈 칸이 남지 않도록 합니다.
 function bmDl(items){
   const its = items.filter(x => x && x.h);
   if(!its.length) return "";
@@ -1765,7 +1765,7 @@ function bmHead(entry, r){
   "</div>";
 }
 
-//  세부사업 항목(세부 탭 열과 같은 이름). 내역 화면의 '상위 세부사업' 칸에서도 씁니다.
+//  세부사업 항목(세부 탭 열과 같은 이름). 내역 화면의 '상위 세부사업' 칸에서도 사용합니다.
 function bmSebuItems(r){
   const local = r.gubun === "지자체";
   return [
@@ -1815,7 +1815,7 @@ function bmGrade(g){
   const cls = /우수/.test(g) ? " good" : /개선|미흡|부진|감액/.test(g) ? " bad" : "";
   return "<span class='grade" + cls + "'>" + esc(g) + "</span>";
 }
-//  성과평가 결과 칸 — 들어온 평가 결과만 한 줄씩(평가 연도 = 자료 연도 + 1). 중앙부처만 그립니다
+//  성과평가 결과 칸 — 수록된 평가 결과만 한 줄씩(평가 연도 = 자료 연도 + 1). 중앙부처만 표시합니다
 //  (지자체 사업은 성과평가 대상이 아닙니다).
 function bmEvalSec(d, r, title){
   if(r.gubun !== "중앙부처") return "";
@@ -1838,8 +1838,8 @@ function bmEvalSec(d, r, title){
       "2021년도까지의 '미흡'은 현재의 '개선필요'에 해당합니다." : "") + "</div>");
 }
 
-//  성과지표 칸 — 예산서 연도마다 버튼 하나, 누르면 그 예산서의 지표 표로 바꿉니다(다시 받지 않음).
-//  기본은 보고 있는 사업 연도의 예산서이고, 없으면 가장 최근 예산서입니다.
+//  성과지표 칸 — 예산서 연도별 버튼 1개, 클릭하면 해당 예산서의 지표 표로 전환합니다(재조회 없음).
+//  기본값은 현재 사업 연도의 예산서이며, 없으면 가장 최근 예산서입니다.
 function bmPerfSec(d, r, title){
   if(r.gubun !== "중앙부처") return "";
   const docs = d.perf;
@@ -1927,7 +1927,7 @@ function bmNaeBody(d){
     [{l: "세부사업명", h: "<a class='bizlink' href='#' onclick='event.preventDefault();bmOpenParent()'>" + esc(r["세부사업명"]) + "</a>"},
      bmIN("세부사업 예산", r["세부예산"], "백만원")]
     .concat(bmSebuItems(r))
-    //  수혜대상은 세부·내역이 같은 열이라 위 '사업 내용'에만 둡니다.
+    //  수혜대상은 세부·내역이 같은 열을 쓰므로 위 '사업 내용'에만 표시합니다.
     .concat([bmI("사업목적·내용", [r["세부목적"], r["세부내용"]].filter(bmHas).join("\n"), true),
              bmI("비고", r["비고"], true)]));
   return kp +
@@ -1959,9 +1959,9 @@ async function bmRender(entry){
   };
   paint();
   box.parentElement.scrollTop = 0;
-  if(entry.data) return;                       // ← 이전으로 돌아온 화면은 다시 받지 않습니다
+  if(entry.data) return;                       // ← 이전으로 돌아온 화면은 다시 조회하지 않습니다
   try{
-    const soft = p => p.catch(() => null);     // 목록 하나가 실패해도 본문은 보여 줍니다
+    const soft = p => p.catch(() => null);     // 목록 하나가 실패해도 본문은 표시합니다
     let row, naeList = [], gonggo, evals, perf;
     if(entry.kind === "sebu"){
       [row, naeList, gonggo, evals, perf] = await Promise.all([
@@ -2062,8 +2062,8 @@ $("#loginForm").addEventListener("submit", async e => {
 });
 
 // ===================== 회원가입 =====================
-//  @kosi.re.kr · @korea.kr 만 가입할 수 있게 합니다(@korea.kr 추가 2026-12-02). 여기서 거르는 건 사용자 경험용이고,
-//  실제 방어선은 setup.sql 의 restrict_signup_domain 트리거입니다(API 를 직접 두드리면 이 검사는 건너뜁니다).
+//  @kosi.re.kr · @korea.kr 만 가입을 허용합니다(@korea.kr 추가 2026-12-02). 이 검사는 사용자 편의를 위한 것이고,
+//  실제 차단은 setup.sql 의 restrict_signup_domain 트리거가 담당합니다(API 를 직접 호출하면 이 검사는 우회됩니다).
 const KOSI_EMAIL_RE = /^[^@\s]+@(kosi\.re\.kr|korea\.kr)$/i;
 
 $("#toSignup").addEventListener("click", () => {
@@ -2130,7 +2130,7 @@ $("#logout").addEventListener("click", () => {
   location.reload();
 });
 
-//  이미 로그인해 둔 세션이 있으면 바로 들어갑니다(만료됐으면 갱신을 시도하고, 실패하면 로그인 화면).
+//  기존 로그인 세션이 있으면 바로 진입합니다(만료되었으면 갱신을 시도하고, 실패하면 로그인 화면).
 (async function(){
   if(!loadSession()) return;
   try{ await freshToken(); start(); }

@@ -1,6 +1,6 @@
-"""HWP(5.0 바이너리)·HWPX 문서를 블록 목록으로 바꾼다.
-블록: ('p', 텍스트) 또는 ('t', [[셀텍스트, ...], ...])  (행×열, 병합 셀은 왼쪽 위 칸에만 값)
-표 안의 표는 셀 텍스트로 펼친다.
+"""HWP(5.0 바이너리)·HWPX 문서를 블록 목록으로 변환합니다.
+블록: ('p', 텍스트) 또는 ('t', [[셀텍스트, ...], ...])  (행×열, 병합 셀은 왼쪽 위 칸에만 값이 있음)
+표 안의 표는 셀 텍스트로 펼칩니다.
 """
 import zlib, struct, zipfile, re, html
 import olefile
@@ -60,7 +60,7 @@ def hwp5_blocks(path):
 
 
 def _walk(recs, blocks):
-    """recs 를 훑어 최상위 문단과 표를 blocks 에 넣는다."""
+    """recs를 순회하며 최상위 문단과 표를 blocks에 추가합니다."""
     i, n = 0, len(recs)
     base = recs[0][1] if recs else 0
     while i < n:
@@ -138,10 +138,10 @@ HP = '{%s}' % NS['hp']
 
 
 def _x_text(el):
-    """요소 안의 글자(표 안 표 포함)를 줄 단위로."""
+    """요소 안의 텍스트(표 안의 표 포함)를 줄 단위로 반환합니다."""
     out = []
     for p in el.iter(HP + 'p'):
-        # 이 문단 직속 run 의 t 만 (하위 표 문단은 iter 가 따로 돈다)
+        # 이 문단에 직접 속한 run의 t만 읽습니다(하위 표의 문단은 iter에서 따로 처리)
         s = ''
         for run in p.findall(HP + 'run'):
             for ch in run:

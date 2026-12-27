@@ -1,27 +1,27 @@
 -- =====================================================================
 --  성과평가 등급 2024·2025·2026년도 (2026-12-18)
 --
---  지금까지 평가등급은 biz 의 2023년 행(2024년도 평가)에만 있었습니다. 2025년도 평가(125건, PDF)와
---  2026년도 평가(142건, HWP) 최종보고서의 첫 쪽 '○○○○년 성과등급'을 뽑아 함께 둡니다.
---  · perf_grade  = 평가 결과 한 건 한 줄. data_year = 평가 대상 사업 연도(= eval_year − 1).
---    소관·세부사업명은 data_year 해 biz 의 이름에 맞춘 것이고, 보고서 원래 이름은 원사업명·원소관에 둡니다.
---    보고서 = perf_doc.path 와 같은 꼴의 경로(2024년도는 biz."성과평가" 그대로, 그 뒤는 '연도/분야/파일').
---    등급 자료는 공개 저장소에 두지 않으므로 이 파일에는 적재문이 없습니다(DB에 직접 넣었습니다).
---  · perf_link   = biz 의 (연도, 소관, 세부사업명)마다 같은 사업으로 볼 평가 결과 목록(구체화 뷰).
---    같은 소관에서 이름이 같거나, perf_nk(띄어쓰기·가운뎃점·(R&D)·(융자)·끝의 '사업' 등을 뺀 이름)가
---    같으면 같은 사업입니다. 다만 한 해·한 소관에서 perf_nk 가 겹치는 이름들
---    (예: 지역혁신클러스터육성 / 지역혁신클러스터육성(R&D))은 이름이 똑같을 때만 잇습니다.
---    biz 나 perf_grade 를 바꾸면: refresh materialized view public.perf_link;
---  · sebu_search · naeyeok_search: 행마다 그 행 연도의 평가(없으면 가까운 앞 연도, 그것도 없으면 뒤 연도)를
---    평가등급_연계·평가자료연도·평가보고서·평가보고서키 로, 모든 평가를 평가이력 [{y,g,p,k}] 로 붙입니다.
---    (sebu_search 는 chugyeong_date.sql 판, naeyeok_search 는 eval_report.sql 판에서 ev 만 바꾼 것입니다.)
---  · 실행 순서: … → eval_report.sql → chugyeong_date.sql → 이 파일. 다시 실행해도 됩니다.
---  · 2026년도 평가 보고서(HWP 142개)는 docs 버킷 perf/<md5(보고서) 앞 16자>.hwp 로 올리고 perf_doc 에 적었습니다
---    (2026-12-19). 올릴 때만 정해 둔 이름 142개에 한해 새로 올리기를 허용하는 임시 정책을 열었다가 바로 지웠습니다.
---  · 2024·2025년도 평가 보고서(PDF 130·125개)는 perf/<md5('평가연도|분야|번호') 앞 16자>.pdf 로 올렸습니다
---    (분야·번호 = 보고서 경로의 분야 폴더와 파일 앞 번호, 2025년도는 앞의 '2025/' 를 뺀 경로 기준). 같은 방식으로 올리고
---    perf_doc 에 적었습니다(2026-12-19). 이로써 평가 결과 397건 모두 보고서를 내려받을 수 있습니다.
---  ※ 2026-12-26: perf_grade 는 수정 잠금(supabase/data_lock_v3_perf_grade.sql). 이 파일은 다시 실행할 수 없습니다.
+--  기존 평가등급은 biz 의 2023년 행(2024년도 평가)에만 있었습니다. 2025년도 평가(125건, PDF)와
+--  2026년도 평가(142건, HWP) 최종보고서 첫 쪽의 '○○○○년 성과등급'을 추출해 함께 저장합니다.
+--  · perf_grade  = 평가 결과 1건당 1행. data_year = 평가 대상 사업 연도(= eval_year − 1).
+--    소관·세부사업명은 data_year 연도 biz 의 명칭에 맞춘 값이며, 보고서상 원래 명칭은 원사업명·원소관에 저장합니다.
+--    보고서 = perf_doc.path 와 같은 형식의 경로(2024년도는 biz."성과평가" 그대로, 이후 연도는 '연도/분야/파일').
+--    등급 자료는 공개 저장소에 두지 않으므로 이 파일에는 적재문이 없습니다(DB에 직접 적재했습니다).
+--  · perf_link   = biz 의 (연도, 소관, 세부사업명)별로 동일 사업으로 간주할 평가 결과 목록(구체화 뷰).
+--    같은 소관에서 이름이 같거나 perf_nk(띄어쓰기·가운뎃점·(R&D)·(융자)·끝의 '사업' 등을 제거한 이름)가
+--    같으면 동일 사업으로 봅니다. 단, 같은 연도·같은 소관에서 perf_nk 가 중복되는 이름
+--    (예: 지역혁신클러스터육성 / 지역혁신클러스터육성(R&D))은 이름이 완전히 같을 때만 연결합니다.
+--    biz 나 perf_grade 변경 시: refresh materialized view public.perf_link;
+--  · sebu_search · naeyeok_search: 각 행에 해당 연도의 평가(없으면 가장 가까운 이전 연도, 그것도 없으면 이후 연도)를
+--    평가등급_연계·평가자료연도·평가보고서·평가보고서키 로, 전체 평가를 평가이력 [{y,g,p,k}] 로 추가합니다.
+--    (sebu_search 는 chugyeong_date.sql 판, naeyeok_search 는 eval_report.sql 판에서 ev 만 변경한 것입니다.)
+--  · 실행 순서: … → eval_report.sql → chugyeong_date.sql → 이 파일. 재실행 가능합니다.
+--  · 2026년도 평가 보고서(HWP 142개)는 docs 버킷 perf/<md5(보고서) 앞 16자>.hwp 로 업로드하고 perf_doc 에 등록했습니다
+--    (2026-12-19). 업로드 시에만 지정한 파일명 142개에 한해 신규 업로드를 허용하는 임시 정책을 적용했다가 즉시 삭제했습니다.
+--  · 2024·2025년도 평가 보고서(PDF 130·125개)는 perf/<md5('평가연도|분야|번호') 앞 16자>.pdf 로 업로드했습니다
+--    (분야·번호 = 보고서 경로의 분야 폴더와 파일명 앞 번호, 2025년도는 앞의 '2025/' 를 제외한 경로 기준). 같은 방식으로 업로드해
+--    perf_doc 에 등록했습니다(2026-12-19). 이로써 평가 결과 397건 전체의 보고서를 내려받을 수 있습니다.
+--  ※ 2026-12-26: perf_grade 수정 잠금 적용(supabase/data_lock_v3_perf_grade.sql). 이 파일은 재실행할 수 없습니다.
 -- =====================================================================
 
 create or replace function public.perf_nk(s text)
@@ -53,7 +53,7 @@ create policy perf_grade_read on public.perf_grade for select to authenticated u
 revoke all on public.perf_grade from anon, authenticated;
 grant select on public.perf_grade to authenticated;
 
---  2024년도 평가: biz 2023년 행에 있던 것을 그대로 옮깁니다.
+--  2024년도 평가: biz 2023년 행의 값을 그대로 옮깁니다.
 insert into public.perf_grade(eval_year, data_year, "소관", "세부사업명", "평가등급", "보고서", "원사업명", "원소관")
 select distinct on (b."소관", b."세부사업명")
        b.year + 1, b.year, b."소관", b."세부사업명", b."평가등급", b."성과평가", b."세부사업명", b."소관"
@@ -62,7 +62,7 @@ select distinct on (b."소관", b."세부사업명")
  order by b."소관", b."세부사업명", b.year desc
 on conflict do nothing;
 
--- ※ 2026-12-26: perf_trend_link(잠김)가 perf_link 에 기대므로 이 drop 은 실패합니다. 내용 갱신은 refresh materialized view public.perf_link; 로 하십시오.
+-- ※ 2026-12-26: perf_trend_link(잠김)가 perf_link 에 의존하므로 이 drop 은 실패합니다. 내용 갱신은 refresh materialized view public.perf_link; 를 사용합니다.
 drop materialized view if exists public.perf_link;
 create materialized view public.perf_link as
 with bk as (
@@ -85,7 +85,7 @@ revoke all on public.perf_link from anon, authenticated;
 grant select on public.perf_link to authenticated;
 
 -- ※ 2026-12-19: sebu_search 최신 판은 supabase/chugyeong_central_sebu.sql 입니다(중앙부처 당해년도 추경 연결,
---    biz_chugyeong → biz_chugyeong_all). 이 파일을 다시 실행할 때는 그 파일도 이어서 실행하십시오.
+--    biz_chugyeong → biz_chugyeong_all). 이 파일을 재실행할 때는 그 파일도 이어서 실행합니다.
 create or replace function public.sebu_search(
   p_years integer[] default null, p_gubun text default null, p_somewon text[] default null,
   p_sector text[] default null, p_q text default null,

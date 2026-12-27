@@ -2,23 +2,23 @@
 --  biz_info 데이터 잠금 (2026-12-08 기준)
 --
 --  · 잠금 시점에 이미 있던 행은 UPDATE / DELETE 불가
---  · 새 행 INSERT 는 가능, 새로 넣은 행은 이후에도 수정·삭제 가능
+--  · 새 행 INSERT 는 가능, 새로 추가한 행은 이후에도 수정·삭제 가능
 --  · 잠긴 테이블의 TRUNCATE / ALTER TABLE / DROP 불가 (새 테이블 생성은 가능)
 --  · postgres·service_role·SQL Editor 를 포함한 모든 계정에 적용
 --    (session_replication_role = replica 로도 우회되지 않도록 ENABLE ALWAYS)
 --
---  잠긴 행 목록은 public.data_lock_frozen 에 있습니다.
+--  잠긴 행 목록은 public.data_lock_frozen 에 저장됩니다.
 --   - id 가 있는 테이블은 기본키 값으로,
 --   - 기본키가 없는 biz_sunset·biz_transfer 는 행 전체의 md5 로 식별합니다.
---  data_lock_frozen 에 INSERT 하면 행을 추가로 잠글 수 있습니다(풀기는 불가).
+--  data_lock_frozen 에 INSERT 하면 행을 추가로 잠글 수 있습니다(해제는 불가).
 --
---  잠금 해제(정말 필요할 때만, SQL Editor 에서):
+--  잠금 해제(꼭 필요한 경우에만, SQL Editor 에서):
 --    drop event trigger data_lock_ddl;
 --    drop event trigger data_lock_drop;
---    -- 그다음 풀 테이블마다(테이블 전체가 풀립니다):
+--    -- 이어서 해제할 테이블별로(테이블 전체가 해제됩니다):
 --    drop trigger data_lock_guard on public.<테이블>;
 --    drop trigger data_lock_truncate on public.<테이블>;
---  ※ 이 파일은 한 번만 실행하는 용도입니다. 잠금 뒤에는 다시 실행해도 막힙니다.
+--  ※ 이 파일은 1회 실행용입니다. 잠금 이후에는 재실행해도 차단됩니다.
 -- =====================================================================
 
 -- 잠글 테이블 목록과 행 식별 방식('*' = 행 전체 md5)
@@ -38,7 +38,7 @@ alter table public.data_lock_tables enable row level security;
 alter table public.data_lock_frozen enable row level security;
 revoke all on public.data_lock_tables, public.data_lock_frozen from anon, authenticated;
 
--- 행 식별값 계산(타임존·날짜형식을 고정해 md5 가 세션 설정에 흔들리지 않게)
+-- 행 식별값 계산(타임존·날짜형식을 고정해 md5 가 세션 설정의 영향을 받지 않도록)
 create or replace function public.data_lock_key(r anyelement, key_col text)
 returns text
 language plpgsql stable

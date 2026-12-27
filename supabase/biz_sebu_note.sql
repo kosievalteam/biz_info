@@ -3,8 +3,8 @@
 -- =====================================================================
 --  세부사업 보충 비고 (2026-12-26, DB 적용 완료)
 --
---  잠긴 biz 를 고치지 않고 세부사업 단위 비고를 덧붙이는 표. biz_sebu 뷰가 biz 비고·biz_sebu_fill 비고 뒤에 붙입니다.
---  첫 자료: 2022년 지자체 국비 누락이 확실한 4개(biz_2022.sql 참고 "국비 누락 의심 12개").
+--  잠긴 biz 를 수정하지 않고 세부사업 단위 비고를 추가하는 표. biz_sebu 뷰가 biz 비고·biz_sebu_fill 비고 뒤에 붙입니다.
+--  첫 자료: 2022년 지자체 국비 누락이 확실한 4개(biz_2022.sql 의 "국비 누락 의심 12개" 참고).
 --    추정 국비 = biz 세부예산 − 2022년 현황조사 목록 지방비. 2026년 지방재정365 세출현황 국비 비율과 일치.
 --  biz_sebu 는 biz_sebu_fill.sql 판을 이어받습니다.
 -- =====================================================================
@@ -41,7 +41,7 @@ insert into public.biz_sebu_note (year, gubun, "소관", "세부사업명", "비
   '국비 누락 추정(가능성 높음, 확실하지 않음): 세부예산 8,284백만원 중 국비 약 4,793백만원(58%)이 지방비로 적혀 있거나 빠져 있음(biz 국비 0). 근거: 2022년 현황조사 목록 지방비 3,492백만원, 2026년 지방재정365 국비 비율 80%(비율 차이 있음)')
 on conflict (year, gubun, "소관", "세부사업명") do update set "비고" = excluded."비고", loaded_at = now();
 
--- 추가(2026-12-26): 내역이 잘못 붙은 것으로 보이는 1개
+-- 추가(2026-12-26): 내역이 잘못 연결된 것으로 추정되는 1개
 insert into public.biz_sebu_note (year, gubun, "소관", "세부사업명", "비고") values
  (2022, '지자체', '광주', '지역혁신선도기업육성',
   '내역 잘못 연결 추정: 세부예산 286백만원에 내역 ''지역주력산업육성(국가직접지원)'' 3,100백만원이 붙어 있음(내역이 세부보다 큼). 이 내역은 2025·2026년에 ''지역산업공통사업'' 세부 소속이며, 2022년 현황조사 목록·biz에는 그 세부가 없음. 2022년 목록 지방비 86백만원')
@@ -62,7 +62,7 @@ select v.* from (values
 where exists (select 1 from public.biz b where b.year = v.year and b.gubun = v.gubun and b."소관" = v.so and b."세부사업명" = v.n)
 on conflict (year, gubun, "소관", "세부사업명") do update set "비고" = excluded."비고", loaded_at = now();
 
--- 추가(2026-12-26): 국비 문제가 아닌 금액 차이 대전 2개(원인 미상)
+-- 추가(2026-12-26): 국비와 무관한 금액 차이가 있는 대전 2개(원인 미상)
 insert into public.biz_sebu_note (year, gubun, "소관", "세부사업명", "비고")
 select v.* from (values
  (2022, '지자체', '대전', '소셜벤처특화거리조성',
@@ -73,7 +73,7 @@ select v.* from (values
 where exists (select 1 from public.biz b where b.year = v.year and b.gubun = v.gubun and b."소관" = v.so and b."세부사업명" = v.n)
 on conflict (year, gubun, "소관", "세부사업명") do update set "비고" = excluded."비고", loaded_at = now();
 
--- 추가(2026-12-26): 목록이 세부예산 전액을 지방비로 적었는데 biz 에는 국비가 있는 7개(목록 쪽 오류 추정)
+-- 추가(2026-12-26): 목록은 세부예산 전액을 지방비로 기재했으나 biz 에는 국비가 있는 7개(목록 쪽 오류 추정)
 insert into public.biz_sebu_note (year, gubun, "소관", "세부사업명", "비고")
 select v.* from (values
  (2022, '지자체', '경기', '마을기업육성(지정)(균특/지원)',
