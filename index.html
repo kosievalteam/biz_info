@@ -1034,7 +1034,7 @@ const COLS = {
      val:r=>[r["세부목적"], r["세부내용"]].filter(Boolean).join(" "),
      cell:r=>"<td class='sub'>"+linesCell([r["세부목적"], r["세부내용"]].filter(Boolean).join("\n"))+"</td>"},
     {key:"세부지원", label:"지원형태", opt:true, local:true},
-    {key:"수혜대상", label:"지원조건", opt:true},
+    {key:"수혜대상", label:"사업수혜대상", opt:true},
     {key:"세부추진기관", label:"사업시행주체", opt:true},
     {key:"비고", label:"비고", opt:true, nosort:true, cls:"sub",
      cell:r=>"<td class='sub'>"+linesCell(r["비고"])+"</td>"},
@@ -1762,7 +1762,7 @@ function bmSebuItems(r){
 }
 function bmSebuText(r){
   return [bmI("사업목적", r["세부목적"], true), bmI("사업내용", r["세부내용"], true),
-          bmI("지원조건", r["수혜대상"], true), bmI("비고", r["비고"], true)];
+          bmI("사업수혜대상", r["수혜대상"], true), bmI("비고", r["비고"], true)];
 }
 
 function bmNaeTable(list, local){
