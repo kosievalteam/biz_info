@@ -1076,7 +1076,7 @@ const COLS = {
     {key:"세부추진기관", label:"사업시행주체", opt:true},
     {key:"비고", label:"비고", opt:true, nosort:true, cls:"sub",
      cell:r=>"<td class='sub'>"+linesCell(r["비고"])+"</td>"},
-    {key:"지원분야중분류", label:"분야(중분류)", opt:true, grp:"policy"},
+    {key:"지원분야중분류", label:"지원분야(중분류)", opt:true, grp:"policy"},
     {key:"지원분야소분류", label:"지원대상", opt:true, grp:"policy"},
     {key:"지원산업", label:"지원산업", opt:true, grp:"policy"},
     {key:"내역산출근거", label:"예산 산출근거", opt:true, nosort:true, cls:"sub", central:true, chip:"예산 산출근거",
@@ -1876,7 +1876,7 @@ function bmSebuBody(d){
     bmSec("사업 개요", bmDl(bmSebuItems(r))) +
     bmSec("사업 내용", bmDl(bmSebuText(r))) +
     bmEvalSec(d, r, "성과평가 결과") +
-    bmPerfSec(d, r, "성과지표 (예산사업설명서)") +
+    bmPerfSec(d, r, "성과지표(예산사업설명서)") +
     bmListSec("내역사업", d.naeList, bmNaeTable(d.naeList || [], local)) +
     bmListSec("연계 공고", d.gonggo, bmGonggoTable(d.gonggo || [], true));
 }
@@ -1891,7 +1891,7 @@ function bmNaeBody(d){
   ]);
   const naeInfo = bmDl([
     bmI("분야(내역)", r["내역분야"]), bmI("통계목", r["통계목"]),
-    bmI("지원분야(대분류)", r["지원분야대분류"]), bmI("분야(중분류)", r["지원분야중분류"]),
+    bmI("지원분야(대분류)", r["지원분야대분류"]), bmI("지원분야(중분류)", r["지원분야중분류"]),
     bmI("지원대상", r["지원분야소분류"]), bmI("지원산업", r["지원산업"]),
     bmI("지원형태", r["내역지원"]), bmI("사업기간", r["내역기간"]),
     bmI("사업시행주체", r["내역추진기관"]),
@@ -1916,8 +1916,8 @@ function bmNaeBody(d){
     bmSec("사업 내용", naeText) +
     bmSec("예산", calc) +
     bmSec("상위 세부사업", parent) +
-    bmEvalSec(d, r, "성과평가 결과 (세부사업 단위)") +
-    bmPerfSec(d, r, "성과지표 (예산사업설명서, 세부사업 단위)") +
+    bmEvalSec(d, r, "성과평가 결과(세부사업 단위)") +
+    bmPerfSec(d, r, "성과지표(예산사업설명서, 세부사업 단위)") +
     bmListSec("연계 공고", d.gonggo, bmGonggoTable(d.gonggo || [], false));
 }
 
