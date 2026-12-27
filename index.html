@@ -974,6 +974,13 @@ function evalVal(r){
 }
 function tagCell(v, cls){ return v ? "<span class='tag" + (cls?" "+cls:"") + "'>" + esc(v) + "</span>" : ""; }
 function linesCell(v){ return String(v || "").split("\n").map(esc).join("<br>"); }
+//  내역 보충 설명(biz_nae."내역보충", supabase/biz_nae_2022.sql) — 저장 경로 형태의 출처는 'YYYY년 예산서'로 바꿔 표시합니다.
+function naeBochung(r){
+  const v = r["내역보충"];
+  return v ? String(v).replace(/(?:sme_budget|all_budget|budget|allbiz)\/(\d{4})\/[0-9a-f]+\.hwpx?/g, "$1년 예산서") : "";
+}
+const withBochung = (v, r) => [v, naeBochung(r) && "[내역 보충] " + naeBochung(r)].filter(bmHasText).join("\n");
+function bmHasText(v){ return v != null && String(v).trim() !== ""; }
 //  지원내용(공고): 문구마다 한 줄(- ), 문구 안에 ' - ' 로 이어진 하위 항목은 줄을 나눠 들여씁니다(· ).
 //  앞에 공백이 있는 '-' 에서 나눕니다(' -지식산업센터…' 처럼 뒤에 공백이 없는 경우 포함). 'R&D-연계' 같은 붙임표는 유지.
 //  오프라인판 ggContCell 과 같은 규칙.
@@ -1087,7 +1094,8 @@ const COLS = {
      cell:r=>ggContCell(r["공고지원대상"])},
     {key:"세부추진기관", label:"사업시행주체", opt:true},
     {key:"비고", label:"비고", opt:true, nosort:true, cls:"sub",
-     cell:r=>"<td class='sub'>"+linesCell(r["비고"])+"</td>"},
+     val:r=>withBochung(r["비고"], r),
+     cell:r=>"<td class='sub'>"+linesCell(withBochung(r["비고"], r))+"</td>"},
     {key:"지원분야중분류", label:"지원분야(중분류)", opt:true, grp:"policy"},
     {key:"지원분야소분류", label:"지원대상", opt:true, grp:"policy"},
     {key:"지원산업", label:"지원산업", opt:true, grp:"policy"},
@@ -1920,7 +1928,7 @@ function bmNaeBody(d){
     bmI("사업수혜대상", r["수혜대상"], true),
     {l: "지원내용(공고)", h: ggContHtml(r["공고지원내용"]), wide: true},
     {l: "지원대상(공고)", h: ggContHtml(r["공고지원대상"]), wide: true},
-    bmI("비고", r["내역비고"], true),
+    bmI("비고", withBochung(r["내역비고"], r), true),
   ]);
   const calc = local ? "" : bmDl([{l: "예산 산출근거", h: calcHtml(r["내역산출근거"]), wide: true}]);
   const parent = bmDl(
