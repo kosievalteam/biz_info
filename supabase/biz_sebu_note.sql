@@ -1,5 +1,5 @@
--- ※ 2026-12-27: biz_sebu_note 는 biz_sebu_fill 과 함께 biz_sebu_patch 로 합쳐졌고 지워졌습니다(supabase/merge_list_sebu_patch.sql).
---   이 파일은 기록용이며 다시 실행하지 않습니다.
+-- ※ 2026-12-27: biz_sebu_note 는 biz_sebu_fill 과 함께 biz_sebu_patch 로 통합된 후 삭제되었습니다(supabase/merge_list_sebu_patch.sql).
+--   biz_sebu_patch 는 수정 잠금 상태입니다(supabase/data_lock_v3_sebu_patch.sql). 이 파일은 기록용이며 재실행하지 않습니다.
 -- =====================================================================
 --  세부사업 보충 비고 (2026-12-26, DB 적용 완료)
 --
