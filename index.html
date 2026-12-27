@@ -1909,6 +1909,7 @@ function bmGaeyoSec(d, r, title){
     const period = [ymd(g.start), ymd(g.end)].filter(bmHas).join(" ~ ");
     const items = bmDl([
       bmI("사업명", g.name), bmI("자치단체", g.gov),
+      bmI("분야(세부)", r["세부분야"]),       //  분야는 지방재정365에 없어 biz 값을 씁니다
       bmI("회계", g.acct), bmI("담당 부서", g.dept),
       bmI("정책사업", g.prog), bmI("단위사업", g.unit),
       bmI("사업기간", period), bmIN("총사업비", bmHas(g.total) ? Number(g.total) / 1e6 : null, "백만원"),
@@ -1944,7 +1945,7 @@ function bmSebuBody(d){
     bmCgSec(r) +
     bmSec("사업 개요", bmDl(bmSebuItems(r))) +
     bmSec("사업 내용", bmDl(bmSebuText(r))) +
-    bmGaeyoSec(d, r, "지방재정365 사업개요") +
+    bmGaeyoSec(d, r, "사업개요") +
     bmEvalSec(d, r, "성과평가 결과") +
     bmPerfSec(d, r, "성과지표(예산사업설명서)") +
     bmListSec("내역사업", d.naeList, bmNaeTable(d.naeList || [], local)) +
