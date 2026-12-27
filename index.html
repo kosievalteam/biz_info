@@ -939,8 +939,8 @@ function bmCgSec(r){
         "<td class='num'>" + numFmt(x.예산) + "</td><td class='num'>" + cgSigned(x.증감) + "</td>" +
         "<td class='sub'>" + esc(x.출처 || "") + "</td></tr>").join("") +
       "</tbody></table></div>";
-    return bmSec("당해년도 추경", ct + "<div class='bm-note'>금액 단위는 백만원입니다. 예산 사업은 열린재정 세출 세목 예산편성현황(추경포함)의 국회확정액을 세부사업별로 합산한 값입니다. " +
-      "기금 사업은 열린재정 월별 집행현황(2026.10)의 예산액(기금운용계획 변경 반영) 또는 다음 연도 정부안 예산서의 전년도 추경액이므로 추경 정부안 칸이 비어 있습니다.</div>", h.length);
+    return bmSec("당해년도 추경 이력", ct + "<div class='bm-note'>예산 사업은 열린재정 세출 세목 예산편성현황(추경포함)의 국회확정액을 세부사업별로 합산한 값입니다. " +
+      "기금 사업은 열린재정 월별 집행현황(2026.10)의 예산액(기금운용계획 변경 반영) 또는 다음 연도 정부안 예산서의 전년도 추경액이며, 추경 정부안 값은 없습니다.</div>", h.length);
   }
   const t = "<div class='bm-list'><table><thead><tr><th>차수</th><th>의결·게시일</th><th>상태</th>" +
     "<th class='num'>추경 후 예산(백만원)</th><th class='num'>증감(백만원)</th></tr></thead><tbody>" +
@@ -950,7 +950,7 @@ function bmCgSec(r){
       "<td class='num'>" + numFmt(x.예산) + "</td><td class='num'>" + cgSigned(x.증감) + "</td></tr>").join("") +
     "</tbody></table></div>";
   return bmSec("당해년도 추경 이력", t + "<div class='bm-note'>시도 추경 세출예산사업명세서에는 대개 예산이 바뀐 사업만 실리므로, " +
-    "이 사업이 실리지 않은 차수는 표시하지 않습니다. 날짜는 의결일이며, 의결일을 확인하지 못한 차수는 게시일을 적거나 비워 두었습니다.</div>", h.length);
+    "이 사업이 없는 차수는 표시하지 않습니다. 날짜는 의결일이며, 의결일이 확인되지 않은 차수는 게시일을 적거나 비워 두었습니다.</div>", h.length);
 }
 //  평가등급 — 한 칸(2026-12-17: 평가 연도별 칸 → 다시 '평가등급' 한 칸).
 //  평가등급은 2024·2025·2026년도 중소기업지원사업 성과평가 결과입니다(supabase/perf_grade.sql).
@@ -970,7 +970,7 @@ function evalCell(r){
 }
 function evalVal(r){
   const e = evalPick(r);
-  return !e ? "" : e.g + (e.y ? " (" + e.y + "년도 평가)" : "");
+  return !e ? "" : e.g + (e.y ? "(" + e.y + "년도 평가)" : "");
 }
 function tagCell(v, cls){ return v ? "<span class='tag" + (cls?" "+cls:"") + "'>" + esc(v) + "</span>" : ""; }
 function linesCell(v){ return String(v || "").split("\n").map(esc).join("<br>"); }
@@ -1049,10 +1049,10 @@ const COLS = {
     {key:"비고", label:"비고", opt:true, nosort:true, cls:"sub",
      cell:r=>"<td class='sub'>"+linesCell(r["비고"])+"</td>"},
     {key:"평가등급", label:"평가등급", chip:"평가등급", opt:true, grp:"perf", nosort:true, central:true, cell:evalCell, val:evalVal},
-    {key:"전전년결산", label:"전전년 결산", opt:true, grp:"budget", num:true, central:true, chip:"전전년 결산"},
-    {key:"전년본예산", label:"전년 본예산", opt:true, grp:"budget", num:true, central:true, chip:"전년 본예산"},
-    {key:"전년추경", label:"전년 추경", opt:true, grp:"budget", num:true, central:true, chip:"전년 추경"},
-    {key:"예산증감액", label:"예산 증감액", opt:true, grp:"budget", num:true, central:true, chip:"예산 증감액"},
+    {key:"전전년결산", label:"전전년 결산(백만원)", opt:true, grp:"budget", num:true, central:true, chip:"전전년 결산"},
+    {key:"전년본예산", label:"전년 본예산(백만원)", opt:true, grp:"budget", num:true, central:true, chip:"전년 본예산"},
+    {key:"전년추경", label:"전년 추경(백만원)", opt:true, grp:"budget", num:true, central:true, chip:"전년 추경"},
+    {key:"예산증감액", label:"예산 증감액(백만원)", opt:true, grp:"budget", num:true, central:true, chip:"예산 증감액"},
     {key:"국비합", label:"국비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"국비"},
     {key:"지방비합", label:"지방비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"지방비"},
     //  당해년도 추경(2026-12-16) — 시도 추경 세출예산사업명세서(chugyeong_budget)에서 이름으로 짝지은 값.
@@ -1060,6 +1060,7 @@ const COLS = {
     //  중앙부처(2026-12-19) — 예산은 열린재정 세목 예산편성현황(추경포함)의 국회확정, 기금은 열린재정 월별 집행현황(2026.10) 예산액, 없으면 2027 정부안 예산서의 전년추경.
     //  (2026-12-26) 추경에서 금액이 바뀌지 않은 사업은 지자체처럼 빈칸입니다(biz_chugyeong_all 에서 추경증감 = 0 제외). supabase/chugyeong_central_sebu.sql
     {key:"당해추경", label:"당해년도 추경(백만원)", opt:true, grp:"budget", num:true, chip:"당해년도 추경",
+     csvAfter:[{label:"당해년도 추경 차수", val:r=>r["당해추경"] != null && r["추경회차"] ? cgLabel(r, true) : ""}],
      cell:r=>"<td class='num'>"+chugyeongHtml(r)+"</td>"},
     {key:"세부예산", label:"예산(백만원)", num:true},
   ],
@@ -1093,8 +1094,8 @@ const COLS = {
     {key:"내역산출근거", label:"예산 산출근거", opt:true, nosort:true, cls:"sub", central:true, chip:"예산 산출근거",
      cell:r=>calcCell(r["내역산출근거"])},
     {key:"평가등급", label:"평가등급", chip:"평가등급", opt:true, grp:"perf", nosort:true, central:true, cell:evalCell, val:evalVal},
-    {key:"국비", label:"국비(백만원)", opt:true, grp:"budget", num:true, local:true},
-    {key:"지방비", label:"지방비(백만원)", opt:true, grp:"budget", num:true, local:true},
+    {key:"국비", label:"국비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"국비"},
+    {key:"지방비", label:"지방비(백만원)", opt:true, grp:"budget", num:true, local:true, chip:"지방비"},
     {key:"내역예산", label:"예산(백만원)", num:true},
   ],
   공고: [
@@ -1107,7 +1108,8 @@ const COLS = {
      cell:(r,i)=>"<td class='name'>"+(r["세부사업명"]?bizLink(r["세부사업명"], i, "sebu"):"<span class='tag'>사업 미연결</span>")+"</td>"},
     {key:"내역사업명", label:"내역사업명", cls:"name",
      cell:(r,i)=>"<td class='name'>"+(r["내역사업명"]&&r["세부사업명"]?bizLink(r["내역사업명"], i, "nae"):esc(r["내역사업명"]))+"</td>"},
-    {key:"공고명", label:"공고명", cls:"name", cell:gonggoNameCell},
+    {key:"공고명", label:"공고명", cls:"name", cell:gonggoNameCell,
+     csvAfter:[{label:"공고 링크", val:r=>GONGGO_URL(r["링크ID"] || r["공고ID"] || "")}]},
     //  공고를 어디서 가져왔는지(2026-12-02): 기업마당 · IRIS(범부처 R&D 공고).
     //  2020~2025 일괄 자료(공고ID 'ARC_…')도 출처는 기업마당이라 따로 표시하지 않습니다.
     //  양쪽에 다 올라온 공고는 기업마당 행만 싣고 출처도 '기업마당'(2026-12-02 사용자 결정).
@@ -1115,7 +1117,7 @@ const COLS = {
      cell:r=>"<td class='sub'>"+(r["공고출처"]?tagCell(r["공고출처"], /IRIS/.test(r["공고출처"])?"g":""):"")+"</td>"},
     //  공고문 원문 내려받기. 화면에는 📄 하나만, 내보내기(CSV)에는 파일 이름이 들어갑니다.
     //  파일이 없는 행은 빈칸입니다 - 아이콘이 보이면 반드시 열립니다.
-    {key:"공고문", label:"공고문", nosort:true,
+    {key:"공고문", label:"공고문", csvLabel:"공고문 파일명", nosort:true,
      val:r=>(r["공고문"] || "").split("/").pop(),
      cell:r=>"<td class='file'>"+gonggoDocIcon(r).trim()+"</td>"},
     {key:"관리사업", label:"관리사업", opt:true, inline:true},
@@ -1129,7 +1131,8 @@ const COLS = {
   전부처: [
     //  2027년은 **정부안**과 **국회확정**이 함께 있어 줄마다 단계 꼬리표를 답니다(예산구분, allbiz_confirm.sql).
     {key:"year", label:"연도",
-     cell:r=>"<td>"+esc(r.year)+stageTag(r)+"</td>"},
+     cell:r=>"<td>"+esc(r.year)+stageTag(r)+"</td>",
+     csvAfter:[{key:"예산구분", label:"예산 단계"}]},
     {key:"소관", label:"소관"},
     {key:"분야", label:"분야"},
     {key:"회계", label:"회계", opt:true},
@@ -1138,10 +1141,10 @@ const COLS = {
     {key:"단위사업", label:"단위사업", opt:true},
     {key:"세부사업명", label:"세부사업명", cls:"name",
      cell:r=>"<td class='name'>"+esc(r["세부사업명"])+allDocIcon(r)+"</td>"},
-    {key:"전전년결산", label:"전전년 결산", opt:true, grp:"budget", num:true, chip:"전전년 결산"},
-    {key:"전년본예산", label:"전년 본예산", opt:true, grp:"budget", num:true, chip:"전년 본예산"},
-    {key:"전년추경", label:"전년 추경", opt:true, grp:"budget", num:true, chip:"전년 추경"},
-    {key:"예산증감액", label:"예산 증감액", opt:true, grp:"budget", num:true, chip:"예산 증감액"},
+    {key:"전전년결산", label:"전전년 결산(백만원)", opt:true, grp:"budget", num:true, chip:"전전년 결산"},
+    {key:"전년본예산", label:"전년 본예산(백만원)", opt:true, grp:"budget", num:true, chip:"전년 본예산"},
+    {key:"전년추경", label:"전년 추경(백만원)", opt:true, grp:"budget", num:true, chip:"전년 추경"},
+    {key:"예산증감액", label:"예산 증감액(백만원)", opt:true, grp:"budget", num:true, chip:"예산 증감액"},
     {key:"정부안예산", label:"정부안 예산(백만원)", opt:true, grp:"budget", num:true, chip:"정부안 예산"},
     {key:"예산", label:"예산(백만원)", num:true},
   ],
@@ -1421,7 +1424,8 @@ async function exportCsv(){
   }
   refreshQuota();
 
-  const cols = curCols();
+  //  내보내기에만 붙는 열(csvAfter)을 화면 열 바로 뒤에 펼칩니다. 예: 전부처 '예산 단계', 공고 '공고 링크'.
+  const cols = curCols().flatMap(c => [c].concat(c.csvAfter || []));
   const want = Math.min(total, EXPORT_MAX);
   const rows = [];
   btn.disabled = true;
@@ -1437,7 +1441,7 @@ async function exportCsv(){
       rows.push(...got);
       if(got.length < Math.min(EXPORT_PAGE, want - off)) break;
     }
-    const head = cols.map(c => csvCell(c.label)).join(",");
+    const head = cols.map(c => csvCell(c.csvLabel || c.label)).join(",");
     const body = rows.map(r => cols.map(c => csvCell(c.val ? c.val(r) : r[c.key])).join(",")).join("\r\n");
     //  엑셀이 한글을 깨뜨리지 않게 맨 앞에 BOM 을 넣습니다.
     //  (Supabase 로 올리는 CSV 는 반대로 BOM 을 넣지 않습니다 — 목적이 다릅니다.)
@@ -1445,7 +1449,9 @@ async function exportCsv(){
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = state.mode + "_검색결과.csv";
+    const tabName = {세부:"세부사업", 내역:"내역사업", 공고:"공고정보", 전부처:"전부처재정사업"}[state.mode] || state.mode;
+    const ymd = new Date(Date.now() + 9*3600e3).toISOString().slice(0, 10).replace(/-/g, "");   // 한국 날짜
+    a.download = tabName + "_검색결과_" + ymd + ".csv";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     if(total > EXPORT_MAX)
@@ -1749,7 +1755,7 @@ function bmHead(entry, r){
     "<div class='bm-tools'>" +
       (BM.stack.length > 1 ? "<button type='button' onclick='bmBack()'>← 이전</button>" : "") +
       "<button type='button' onclick='window.print()' title='이 사업 정보를 인쇄하거나 PDF로 저장합니다'>🖨 인쇄</button>" +
-      "<button type='button' class='x' onclick='bmClose()' title='닫기 (Esc)'>✕</button>" +
+      "<button type='button' class='x' onclick='bmClose()' title='닫기(Esc)'>✕</button>" +
     "</div>" +
     "<div class='bm-tags'>" + tags + "</div>" +
     "<h2 class='bm-title' id='bmTitle'>" + esc(isNae ? k.nae : k.sebu) + "</h2>" +
@@ -1826,9 +1832,9 @@ function bmEvalSec(d, r, title){
   return bmSec(title,
     "<div class='bm-list'><table><thead><tr><th>평가 연도</th><th>평가등급</th><th>평가 분야</th><th>평가 보고서</th></tr></thead>" +
     "<tbody>" + rows + "</tbody></table></div>" +
-    "<div class='bm-note'>세부사업 단위 결과이므로 사업 연도와 관계없이 같은 사업의 결과를 모두 표시합니다. " +
+    "<div class='bm-note'>세부사업 단위 결과이므로 사업 연도와 관계없이 모두 표시합니다. " +
     "평가 대상은 전년도 사업입니다(예: 2026년도 평가 = 2025년 사업)." +
-    (list.some(e => e.trend) ? " '보고서 없음' 행은 개선필요 이력이 있는 사업의 등급 추이 자료(2019~2026년도)이며, " +
+    (list.some(e => e.trend) ? " '보고서 없음' 행은 개선필요 이력 사업의 등급 추이 자료(2019~2026년도)이며, " +
       "2021년도까지의 '미흡'은 현재의 '개선필요'에 해당합니다." : "") + "</div>");
 }
 
@@ -1838,8 +1844,8 @@ function bmPerfSec(d, r, title){
   if(r.gubun !== "중앙부처") return "";
   const docs = d.perf;
   if(docs === null) return bmSec(title, "<div class='bm-note'>성과지표를 불러오지 못했습니다.</div>");
-  if(!docs || !docs.length) return bmSec(title, "<div class='bm-note'>이 사업의 예산사업설명서에서 성과지표를 찾지 못했습니다" +
-    "(기금 사업설명서 서식에는 성과지표 항목이 없음).</div>");
+  if(!docs || !docs.length) return bmSec(title, "<div class='bm-note'>예산사업설명서에 이 사업의 성과지표가 없습니다" +
+    "(기금 사업설명서에는 성과지표 항목이 없음).</div>");
   const sel = (docs.find(x => String(x.y) === String(r.year)) || docs[0]).y;
   const lab = y => Number(y) >= 2027 ? y + "년 정부안 예산서" : y + "년 예산서";
   const id = "pf" + (++BM.pfSeq);
@@ -1848,11 +1854,11 @@ function bmPerfSec(d, r, title){
     " <small>" + (x.inds.length ? x.inds.length + "개" : "없음") + "</small></button>").join("");
   const panes = docs.map(x => "<div class='bm-pf-pane' data-y='" + x.y + "'" + (x.y === sel ? "" : " hidden") + ">" +
     (x.inds.length ? x.inds.map(bmPerfInd).join("")
-                   : "<div class='bm-note'>이 예산서에는 성과지표가 없습니다(신규사업·성과관리 비대상 등).</div>") + "</div>").join("");
+                   : "<div class='bm-note'>이 예산서에는 성과지표가 없습니다(신규사업, 성과관리 비대상 사업 등).</div>") + "</div>").join("");
   return bmSec(title,
     "<div class='bm-pf' id='" + id + "'><div class='bm-pf-tabs'>" + tabs + "</div>" + panes + "</div>" +
     "<div class='bm-note'>예산사업설명서 '사업효과'의 성과지표입니다. 예산서에는 해당 연도까지의 목표와 " +
-    "전년도까지의 실적이 실려 있으므로, 최근 실적은 다음 연도 예산서에서 확인할 수 있습니다.</div>");
+    "전년도까지의 실적만 실리므로, 최근 실적은 다음 연도 예산서에서 확인합니다.</div>");
 }
 function bmPerfInd(x){
   const vals = x.vals || {};
@@ -1862,7 +1868,7 @@ function bmPerfInd(x){
     ? "<div class='bm-list'><table><thead><tr><th>구분</th>" + ys.map(y => "<th class='num'>" + y + "</th>").join("") + "</tr></thead><tbody>" +
       labs.map(l => "<tr><td>" + l + "</td>" + ys.map(y => "<td class='num'>" + esc((vals[y] && vals[y][l]) || "") + "</td>").join("") + "</tr>").join("") +
       "</tbody></table></div>"
-    : "<div class='bm-note'>연도별 목표·실적이 없습니다.</div>";
+    : "<div class='bm-note'>연도별 목표·실적 자료가 없습니다.</div>";
   const meta = bmDl([bmI("측정산식", x.formula, true), bmI("목표치 근거", x.basis, true), bmI("자료수집", x.src, true),
                      bmI("가중치", x.w), bmI("성과분야", x.area)]);
   return "<div class='bm-pf-ind'><div class='nm'><span class='no'>" + x.n + "</span>" + esc(x.name) +
@@ -1880,9 +1886,9 @@ function bmSebuBody(d){
   const kp = bmKpis([
     ["예산", r["세부예산"], true],
     ...(local ? [["국비", r["국비합"]], ["지방비", r["지방비합"]],
-                 ["당해년도 추경" + (r["추경회차"] ? " (" + cgLabel(r, true) + ")" : ""), r["당해추경"]]]
+                 ["당해년도 추경" + (r["추경회차"] ? "(" + cgLabel(r, true) + ")" : ""), r["당해추경"]]]
               : [["전년 본예산", r["전년본예산"]], ["전년 추경", r["전년추경"]], ["전전년 결산", r["전전년결산"]], ["예산 증감액", r["예산증감액"]],
-                 ["당해년도 추경" + (r["추경회차"] ? " (" + cgLabel(r, true) + ")" : ""), r["당해추경"]]]),
+                 ["당해년도 추경" + (r["추경회차"] ? "(" + cgLabel(r, true) + ")" : ""), r["당해추경"]]]),
   ]);
   return kp +
     bmCgSec(r) +
