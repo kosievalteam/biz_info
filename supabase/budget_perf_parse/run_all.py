@@ -4,7 +4,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import perfparse as P
 D = sys.argv[1]; OUT = sys.argv[2]
 def one(f):
-    key = os.path.basename(f).replace('_', '/', 2)
+    #  <앞머리>_<연도>_<해시>.hwpx → 앞머리/연도/해시.hwpx. 앞머리에 '_' 가 있어(all_budget · sme_budget) 뒤에서 둘을 나눕니다.
+    key = '/'.join(os.path.basename(f).rsplit('_', 2))
     try:
         r = P.parse(f)
     except Exception as e:
