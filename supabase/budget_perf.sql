@@ -14,7 +14,7 @@
 -- =====================================================================
 
 create table if not exists public.budget_perf_doc (
-  예산서키   text primary key,           -- Storage docs 버킷 키 (budget/… 또는 allbiz/…)
+  예산서키   text primary key,           -- Storage docs 버킷 키 (sme_budget/… 또는 all_budget/…, 2026-12-27 전 budget/·allbiz/)
   year       int  not null,              -- 예산서 연도
   상태       text not null,              -- 지표있음 / 해당없음 / 영역없음
   사유       text,                       -- 영역없음 사유 (기금 사업설명서 서식 등)

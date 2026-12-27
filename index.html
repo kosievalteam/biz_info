@@ -763,7 +763,8 @@ let GG_UNLINKED_UNSUPPORTED = false;
 //  opt:true = '항목 추가' 칩으로 켜고 끕니다. grp 없음/"policy" → 사업정보, "budget" → 예산,
 //  "perf" → 성과평가. local/central 은 그 구분(지자체/중앙부처)에서만 칩을 보여줍니다.
 //  private 버킷이라 링크를 미리 걸 수 없습니다. 누르는 순간 짧게 유효한 주소를 받아 내려받습니다.
-//  세 가지 파일이 한 버킷(docs) 안에 앞머리로 나뉘어 있습니다: budget/ · gonggo/ · allbiz/
+//  세 가지 파일이 한 버킷(docs) 안에 앞머리로 나뉘어 있습니다: sme_budget/ · gonggo/ · all_budget/ · perf/
+//  (2026-12-27 budget/ → sme_budget/, allbiz/ → all_budget/ 로 바꿈. supabase/storage_prefix_rename.sql)
 async function budgetDocUrl(key, filename){
   const token = await freshToken();
   //  키는 DB 의 '예산서키' 열에 있습니다(ASCII). Storage 는 한글 키를 받지 않아
