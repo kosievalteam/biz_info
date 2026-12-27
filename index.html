@@ -1897,7 +1897,7 @@ function bmPerfTab(id, y){
 }
 
 //  사업개요 칸 — 지방재정365 세부사업 사업개요(세부사업별 세출현황 상세 화면)에서 가져온 자료입니다. 지자체만 표시합니다.
-//  사업개요가 연결된 지자체 사업은 위쪽 '기본 정보' 칸을 표시하지 않습니다(2026-12-27 사용자 요청).
+//  지자체 사업은 '기본 정보' 칸을 표시하지 않고 이 칸을 그 자리에 둡니다(2026-12-27 사용자 요청).
 function bmGaeyoSec(d, r, title){
   if(r.gubun !== "지자체") return "";
   const list = d.gaeyo;
@@ -1924,12 +1924,13 @@ function bmGaeyoSec(d, r, title){
     ]);
     const nae = list.length > 1 && Array.isArray(g.nae) && g.nae.length
       ? "<div class='bm-note'>연결된 내역사업: " + esc(g.nae.join(", ")) + "</div>" : "";
-    return nae + items + (g.has === false ? "<div class='bm-note'>지방재정365에 이 사업의 사업목적·사업내용이 비어 있습니다.</div>" : "");
+    return nae + items;
   };
   const g0 = list[0];
   return bmSec(title, list.map(one).join("") +
-    "<div class='bm-note'>지방재정365 세부사업 사업개요에서 가져온 자료입니다" + (g0.asof ? "(" + esc(g0.asof) + " 조회)" : "") + ". " +
-    "예산서 기준인 아래 '사업 내용'과 표현이 다를 수 있습니다." +
+    //  각주 한 줄: 출처·조회일, 예산서 기준 '사업 내용'과의 차이, 빈 항목 미표시(옛 '사업목적·사업내용이 비어 있습니다' 문구를 합침)
+    "<div class='bm-note'>지방재정365 세부사업 사업개요 자료입니다" + (g0.asof ? "(" + esc(g0.asof) + " 조회)" : "") + ". " +
+    "예산서 기준 '사업 내용'과 표현이 다를 수 있으며, 사업목적·사업내용이 비어 있으면 표시하지 않습니다." +
     (list.some(g => g.how === "코드(전남광주 통합)") ? " 2026년 7월 광주·전남 통합으로 '전남광주' 사업으로 조회됩니다." : "") + "</div>");
 }
 
@@ -1942,13 +1943,11 @@ function bmSebuBody(d){
               : [["전년 본예산", r["전년본예산"]], ["전년 추경", r["전년추경"]], ["전전년 결산", r["전전년결산"]], ["예산 증감액", r["예산증감액"]],
                  ["당해년도 추경" + (r["추경회차"] ? "(" + cgLabel(r, true) + ")" : ""), r["당해추경"]]]),
   ]);
-  //  지자체: 지방재정365 사업개요가 있으면 '기본 정보' 대신 '사업개요'를 둡니다. 없으면(2026년 외 연도 등) '기본 정보'를 그대로 둡니다.
-  const gaeyo = local && Array.isArray(d.gaeyo) && d.gaeyo.length;
+  //  지자체: '기본 정보' 칸 없이 지방재정365 '사업개요'를 그 자리에 둡니다(연결이 없으면 사업개요 칸에 안내문만 표시).
   return kp +
     bmCgSec(r) +
-    (gaeyo ? bmGaeyoSec(d, r, "사업개요") : bmSec("기본 정보", bmDl(bmSebuItems(r)))) +
+    (local ? bmGaeyoSec(d, r, "사업개요") : bmSec("기본 정보", bmDl(bmSebuItems(r)))) +
     bmSec("사업 내용", bmDl(bmSebuText(r))) +
-    (gaeyo ? "" : bmGaeyoSec(d, r, "사업개요")) +
     bmEvalSec(d, r, "성과평가 결과") +
     bmPerfSec(d, r, "성과지표(예산사업설명서)") +
     bmListSec("내역사업", d.naeList, bmNaeTable(d.naeList || [], local)) +
