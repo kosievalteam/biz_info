@@ -633,7 +633,7 @@
         <div class="count" id="count"></div>
         <label class="count ggunl" id="ggUnlinkedBox" style="display:none"
                title="세부·내역사업과 연결되지 않은 기업마당·IRIS 공고도 함께 표시합니다">
-          <input type="checkbox" id="ggUnlinked"> 사업 미연결 공고도 보기
+          <input type="checkbox" id="ggUnlinked"> 사업 미연결 공고 포함
         </label>
         <div class="grow"></div>
         <label class="count">페이지당
@@ -651,7 +651,7 @@
           <thead><tr id="thead"></tr></thead>
           <tbody id="tbody"></tbody>
         </table>
-        <div class="empty" id="empty" style="display:none">조건에 맞는 사업이 없습니다.</div>
+        <div class="empty" id="empty" style="display:none">조건에 맞는 자료가 없습니다.</div>
       </div>
 
       <div class="pager" id="pager"></div>
@@ -1007,13 +1007,18 @@ const GONGGO_URL = id => !id ? ""
   : /^IRIS_/.test(id) ? "https://www.iris.go.kr/contents/retrieveBsnsAncmView.do?ancmId=" + encodeURIComponent(id.slice(5))
   : "";
 
+//  공고와 사업의 연결 근거(DB 매핑출처 값)를 화면용 말로 바꿉니다. 모르는 값은 그대로.
+const GG_MAP_LABEL = {"미매핑": "미연결", "자동(높음)": "자동 연결(신뢰도 높음)", "자동(보통)": "자동 연결(신뢰도 보통)",
+                      "자동(낮음)": "자동 연결(신뢰도 낮음)", "확정(매핑목록)": "확정(연결 목록)", "확정(수동)": "확정(수동 확인)"};
+function ggMapLabel(v){ return v == null ? "" : (GG_MAP_LABEL[v] || v); }
+
 function gonggoNameCell(r){
   const nm = r["공고명"] || "";
   const id = r["링크ID"] || r["공고ID"] || "";
   const url = GONGGO_URL(id);
   const site = /^IRIS_/.test(id) ? "IRIS" : "기업마당";
   const tip = (r["링크ID"] && r["링크종류"] !== "공고")
-    ? site + "에서 통합 공고 보기 (인터넷 필요)" : site + "에서 공고 보기 (인터넷 필요)";
+    ? site + " 통합공고 보기(인터넷 필요)" : site + " 공고 보기(인터넷 필요)";
   const est = (r["매핑출처"] || "").startsWith("자동") ? " " + tagCell("추정") : "";
   const label = esc(nm) + est;
   return "<td class='name'>" + (url
@@ -1118,7 +1123,8 @@ const COLS = {
     {key:"공고일", label:"공고일", opt:true},
     {key:"신청기간", label:"신청기간", opt:true},
     {key:"수행기관", label:"수행기관", opt:true},
-    {key:"매핑출처", label:"매핑출처", opt:true, nosort:true, cls:"sub"},
+    {key:"매핑출처", label:"연결 근거", chip:"연결 근거", opt:true, nosort:true, cls:"sub",
+     val:r=>ggMapLabel(r["매핑출처"]), cell:r=>"<td class='sub'>"+esc(ggMapLabel(r["매핑출처"]))+"</td>"},
   ],
   전부처: [
     //  2027년은 **정부안**과 **국회확정**이 함께 있어 줄마다 단계 꼬리표를 답니다(예산구분, allbiz_confirm.sql).
@@ -1543,6 +1549,7 @@ function renderRows(){
       : "<td class='" + (c.num ? "num" : (c.cls || "")) + "'>" +
         (c.num ? numFmt(r[c.key]) : esc(c.val ? c.val(r) : r[c.key])) + "</td>").join("") + "</tr>").join("");
   $("#empty").style.display = rows.length ? "none" : "block";
+  if(!rows.length) $("#empty").textContent = "조건에 맞는 자료가 없습니다.";   // 앞선 오류 문구가 남지 않게
 }
 function renderPager(){
   const total = Number(LAST.total || 0);
