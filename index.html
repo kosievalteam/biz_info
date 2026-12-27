@@ -898,11 +898,16 @@ function cgDate(d, full){
   return full ? p.join(".") : p[1] + "." + p[2];
 }
 function cgSigned(v){ return v == null ? "" : (Number(v) > 0 ? "+" : "") + numFmt(v); }
+//  전남광주통합특별시(광주·전남 사업)는 이력의 차수가 '광주 1'·'통합 2'처럼 글자이므로
+//  마지막 이력의 차수를 꼬리표에 씁니다(2026-12-27, supabase/chugyeong_gwangju_jeonnam.sql).
 function cgLabel(r, full){
   if(!r["추경회차"]) return "";
   const pending = /제출/.test(r["추경상태"] || "");
   const w = r["추경일"] ? cgDate(r["추경일"], full) + " " + (r["추경일구분"] || "") : "";
-  return r["추경회차"] + "차" + (pending ? " 제출안" : "") + (w ? " · " + w.trim() : "");
+  const h = Array.isArray(r["추경이력"]) ? r["추경이력"] : [];
+  const last = h.length ? h[h.length - 1].차수 : null;
+  const ch = (r.gubun !== "중앙부처" && typeof last === "string") ? last : r["추경회차"];
+  return ch + "차" + (pending ? " 제출안" : "") + (w ? " · " + w.trim() : "");
 }
 function cgHistory(r){
   const h = Array.isArray(r["추경이력"]) ? r["추경이력"] : [];

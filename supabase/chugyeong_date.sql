@@ -9,6 +9,7 @@
 --  · biz_chugyeong 뷰는 chugyeong_sebu.sql 판 뒤에 열 세 개를 덧붙인 것입니다(앞 열은 그대로).
 --  · sebu_search 는 eval_report.sql 판에 위 세 열을 더한 것입니다.
 --  · 실행 순서: chugyeong_sebu.sql → eval_fill.sql → eval_report.sql → 이 파일. 다시 실행해도 됩니다.
+--  · 2026-12-27: biz_chugyeong 뷰의 최신판은 chugyeong_gwangju_jeonnam.sql 입니다(광주·전남 연결).
 -- =====================================================================
 
 create or replace view public.biz_chugyeong
