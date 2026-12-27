@@ -41,5 +41,5 @@
 - 원본은 이 저장소의 `main` 브랜치입니다.
 - 최신 `main`을 받아 수정한 뒤 `main`에 올리면 Vercel에 자동으로 배포됩니다.
 - 올리기 직전에 `git fetch`로 다른 사람이 올린 변경이 있는지 확인합니다.
-- 확정된 자료 행은 잠겨 있어 수정·삭제할 수 없습니다(`supabase/data_lock*.sql`). 보완할 값은 별도 보충 표에 넣습니다(세부사업은 `biz_sebu_patch`, 내역은 `biz_nae_fix`·`biz_nae_fill`. `supabase/merge_list_sebu_patch.sql`, `supabase/biz_nae_2022.sql` 참고).
+- 확정된 자료 행은 잠겨 있어 수정·삭제할 수 없습니다(`supabase/data_lock*.sql`). 보완할 값은 별도 보충 표에 넣습니다: 세부사업은 `biz_sebu_patch`(세부예산 보충값·비고), 내역사업은 `biz_nae_fix`·`biz_nae_fill`(`supabase/biz_nae_2022.sql`).
 - 로컬 `웹앱\`·`깃허브배포\` 폴더는 더 이상 쓰지 않는 옛 사본입니다. `deploy_webapp.py`를 실행하면 옛 화면이 최신본을 덮어쓸 수 있으므로 실행하지 않습니다.
