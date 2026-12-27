@@ -1,6 +1,6 @@
-"""예산사업설명서 '4) 사업효과'의 성과지표 영역을 뽑는다.
-형식 A (2023~2026 예산서): 성과지표 | 구분 | 연도… | 목표치 산출근거 | 측정산식 | 자료수집방법 의 넓은 표 하나
-형식 B (2027 예산서): '○ 성과지표: 지표명' 문단 + 구분/연도 표(목표·실적·달성도) + '- 측정산식 :' 등 문단
+"""예산사업설명서 '4) 사업효과'의 성과지표 영역을 추출합니다.
+형식 A (2023~2026 예산서): 성과지표 | 구분 | 연도… | 목표치 산출근거 | 측정산식 | 자료수집방법 열로 된 넓은 표 1개
+형식 B (2027 예산서): '○ 성과지표: 지표명' 문단 + 구분/연도 표(목표·실적·달성도) + '- 측정산식 :' 등의 문단
 """
 import re
 import hwpblocks as H
@@ -57,7 +57,7 @@ NA_RE = re.compile(r'해당\s*(사항\s*)?없|비대상|신규\s*(사업|과제)
 
 
 def find_section(bl):
-    """성과지표 영역 (시작, 끝, 사유)."""
+    """성과지표 영역의 (시작, 끝, 사유)를 반환합니다."""
     eff = None
     for i, (k, v) in enumerate(bl):
         if k == 'p' and re.match(r'^\(?\d{1,2}\s*[\.\)]\s*사업\s*효과', norm(v)):
@@ -105,7 +105,7 @@ def new_ind(name, fmt):
 
 
 def parse_table_A(tb):
-    """넓은 표(성과지표·구분·연도 열). 지표 목록 또는 None."""
+    """넓은 표(성과지표·구분·연도 열)를 읽어 지표 목록 또는 None을 반환합니다."""
     if len(tb) < 2:
         return None
     hdr_r = None
@@ -146,7 +146,7 @@ def parse_table_A(tb):
         lab = label_of(row[c_lab])
         name = ' '.join(row[j].strip() for j in name_cols if row[j].strip())
         if not name and lab is None:
-            pend.append(row)          # 병합 셀 윗줄 → 다음 지표
+            pend.append(row)          # 병합 셀의 윗줄이면 다음 지표로 넘어갑니다
             continue
         if name and (cur is None or name != cur['원지표명']):
             cur = new_ind(name, 'A'); out.append(cur)
@@ -177,14 +177,14 @@ def parse_table_A(tb):
         if re.fullmatch(r'(합계|소계|계)', re.sub(r'\s', '', body_nu)) and not has_val:
             continue
         if not body_nu and not has_val:
-            continue                       # 빈 서식 견본
+            continue                       # 빈 서식 견본은 건너뜁니다
         x['원지표명'] = body
         keep.append(x)
     return keep or None
 
 
 def parse_small_table(tb):
-    """구분/연도 표. {연도:{목표,실적,달성도}} 또는 None."""
+    """구분/연도 표를 읽어 {연도:{목표,실적,달성도}} 또는 None을 반환합니다."""
     for r, row in enumerate(tb[:3]):
         ycols = {j: year_of(c) for j, c in enumerate(row) if year_of(c)}
         if len(ycols) >= 2:

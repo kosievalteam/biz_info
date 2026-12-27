@@ -5,22 +5,22 @@
 --  · 잠금 시점에 있던 행은 UPDATE / DELETE 불가, 새 행 INSERT 는 가능
 --  · TRUNCATE / ALTER TABLE / DROP 불가, 모든 계정에 적용(ENABLE ALWAYS)
 --
---  앞선 이벤트 트리거가 data_lock_* · lock_ext_* 이름의 트리거·함수를 새로 만드는 것을 막고 있어,
---  이름이 lock_v3_* 인 트리거를 달고 그 트리거·함수를 지키는 이벤트 트리거를 따로 둡니다.
---   - 행 가드는 원래 public.data_lock_guard() 를 그대로 씁니다.
+--  기존 이벤트 트리거가 data_lock_* · lock_ext_* 이름의 트리거·함수 생성을 막고 있으므로,
+--  이름이 lock_v3_* 인 트리거를 부착하고, 해당 트리거·함수를 보호하는 이벤트 트리거를 별도로 둡니다.
+--   - 행 가드는 기존 public.data_lock_guard() 를 그대로 사용합니다.
 --   - 테이블 구조 변경·삭제는 data_lock_ext.sql 의 lock_ext_ddl / lock_ext_drop 이
---     data_lock_tables 에 등록된 테이블로 막습니다(그래서 등록은 맨 마지막에 합니다).
+--     data_lock_tables 에 등록된 테이블 기준으로 차단합니다(따라서 등록은 맨 마지막에 수행합니다).
 --
---  잠금 해제(정말 필요할 때만, SQL Editor 에서):
+--  잠금 해제(꼭 필요한 경우에만, SQL Editor 에서):
 --    drop event trigger lock_v3_ddl;  drop event trigger lock_v3_ddl2;
 --    drop event trigger lock_v3_drop; drop event trigger lock_v3_drop2;
 --    drop event trigger lock_ext_ddl; drop event trigger lock_ext_drop;
 --    drop trigger lock_v3_guard on public.central_chugyeong;
 --    drop trigger lock_v3_truncate on public.central_chugyeong;
---  ※ 한 번만 실행하는 용도입니다.
+--  ※ 1회 실행용입니다.
 -- =====================================================================
 
--- ① 행 가드 트리거(테이블 등록 전이라 ALTER TABLE 가능)
+-- ① 행 가드 트리거(테이블 등록 전이므로 ALTER TABLE 가능)
 drop trigger if exists lock_v3_guard on public.central_chugyeong;
 drop trigger if exists lock_v3_truncate on public.central_chugyeong;
 create trigger lock_v3_guard before update or delete on public.central_chugyeong
@@ -31,9 +31,9 @@ alter table public.central_chugyeong enable always trigger lock_v3_guard;
 alter table public.central_chugyeong enable always trigger lock_v3_truncate;
 
 -- ② 잠금 장치(data_lock_* · lock_ext_* · lock_v3_* 함수·트리거)와 등록 테이블의 교체·삭제 거부
---    같은 검사를 하는 함수를 두 개씩 두어 서로를 지킵니다. 하나뿐이면 그 함수를 빈 함수로
---    바꿔치기(create or replace)하거나 cascade 로 지울 때, 바뀐/지워진 함수가 자기 자신을 막지 못합니다.
---    (함수를 만들기 전에 이벤트 트리거를 먼저 내려야 새 함수 생성이 막히지 않습니다.)
+--    같은 검사를 하는 함수를 2개씩 두어 서로 보호합니다. 1개뿐이면 그 함수를 빈 함수로
+--    교체(create or replace)하거나 cascade 로 삭제할 때, 교체·삭제된 함수가 자기 자신을 막지 못합니다.
+--    (함수 생성 전에 이벤트 트리거를 먼저 삭제해야 새 함수 생성이 차단되지 않습니다.)
 drop event trigger if exists lock_v3_ddl;
 drop event trigger if exists lock_v3_ddl2;
 drop event trigger if exists lock_v3_drop;

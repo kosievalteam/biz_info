@@ -6,20 +6,20 @@
 --  · 잠금 시점에 있던 행은 UPDATE / DELETE 불가, 새 행 INSERT 는 가능
 --  · TRUNCATE / ALTER TABLE / DROP 불가, 모든 계정에 적용(ENABLE ALWAYS)
 --
---  data_lock.sql 의 이벤트 트리거가 data_lock_* 이름의 트리거·함수를 새로 만들거나
---  바꾸는 것을 막고 있어, 원래 함수는 건드리지 않고 이름이 lock_ext_* 인 장치를 덧붙입니다.
---   - 행 가드는 원래 public.data_lock_guard() 를 그대로 씁니다(트리거 이름만 lock_ext_*).
---   - 구조 변경·삭제 가드는 public.data_lock_tables 에 등록된 모든 테이블을 지킵니다.
---     앞으로 테이블을 더 잠글 때는 data_lock_tables·data_lock_frozen 에 넣고
---     lock_ext_guard / lock_ext_truncate 트리거만 달면 됩니다(이 이벤트 트리거가 생기기 전 순서로).
---     ※ 이후 잠근 테이블(central_chugyeong)은 lock_v3_* 트리거를 씁니다: data_lock_v3.sql
+--  data_lock.sql 의 이벤트 트리거가 data_lock_* 이름의 트리거·함수를 새로 생성하거나
+--  변경하는 것을 막고 있으므로, 기존 함수는 그대로 두고 이름이 lock_ext_* 인 장치를 추가합니다.
+--   - 행 가드는 기존 public.data_lock_guard() 를 그대로 사용합니다(트리거 이름만 lock_ext_*).
+--   - 구조 변경·삭제 가드는 public.data_lock_tables 에 등록된 모든 테이블을 보호합니다.
+--     향후 테이블을 추가로 잠글 때는 data_lock_tables·data_lock_frozen 에 등록하고
+--     lock_ext_guard / lock_ext_truncate 트리거만 부착하면 됩니다(이 이벤트 트리거가 생성되기 전 순서로).
+--     ※ 이후 잠근 테이블(central_chugyeong)은 lock_v3_* 트리거를 사용합니다: data_lock_v3.sql
 --
---  잠금 해제(정말 필요할 때만, SQL Editor 에서):
+--  잠금 해제(꼭 필요한 경우에만, SQL Editor 에서):
 --    drop event trigger lock_ext_ddl;
 --    drop event trigger lock_ext_drop;
 --    drop trigger lock_ext_guard on public.<테이블>;
 --    drop trigger lock_ext_truncate on public.<테이블>;
---  ※ 한 번만 실행하는 용도입니다.
+--  ※ 1회 실행용입니다.
 -- =====================================================================
 
 do $$

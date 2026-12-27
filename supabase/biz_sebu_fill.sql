@@ -1,14 +1,14 @@
 -- =====================================================================
---  세부예산이 빈 세부사업 채우기 (2026-12-26, DB 적용 완료)
+--  세부예산이 빈 세부사업 보충 (2026-12-26, DB 적용 완료)
 --
---  2022년 지자체 경기 1개·경북 19개 세부사업(44행)은 biz 에 세부예산이 비어 있습니다.
---  biz 는 잠겨 있고(data_lock), 잠금은 테이블 단위로만 풀려서 biz 를 고치지 않고
---  보충 표 biz_sebu_fill 에 넣은 값을 biz_sebu 뷰가 biz 세부예산이 빈 경우에만 씁니다.
---    · 값: 2022년 현황조사 목록(biz_list_src)의 세부사업 지방비(백만원). 국비가 있는 사업이면 실제 총액보다 작을 수 있음.
---    · 세부사업 탭·팝업의 비고에 출처를 붙입니다.
+--  2022년 지자체 경기 1개·경북 19개 세부사업(44행)은 biz 의 세부예산이 비어 있습니다.
+--  biz 는 잠겨 있고(data_lock) 잠금은 테이블 단위로만 해제되므로, biz 를 수정하지 않고
+--  보충 표 biz_sebu_fill 에 적재한 값을 biz_sebu 뷰가 biz 세부예산이 빈 경우에만 사용합니다.
+--    · 값: 2022년 현황조사 목록(biz_list_src)의 세부사업 지방비(백만원). 국비가 있는 사업은 실제 총액보다 작을 수 있음.
+--    · 세부사업 탭·팝업의 비고에 출처를 표시합니다.
 --  biz_sebu 는 biz_sebu_split.sql 판(세부예산까지 묶음)을 이어받습니다.
---  결과: 빈 세부예산 0개. 그중 9개 사업은 같은 사업의 다른 행에만 세부예산이 있어 표에서 두 줄로 갈라져 보였는데,
---        이제 한 줄로 합쳐져 2022년 지자체 세부사업이 목록과 같은 1,256개가 됩니다(전체 8,609 → 8,600줄).
+--  결과: 빈 세부예산 0개. 그중 9개 사업은 같은 사업의 다른 행에만 세부예산이 있어 표에서 두 행으로 나뉘어 보였으나,
+--        이제 한 행으로 합쳐져 2022년 지자체 세부사업이 목록과 같은 1,256개가 됩니다(전체 8,609 → 8,600행).
 -- =====================================================================
 create table if not exists public.biz_sebu_fill (
   year integer not null,
@@ -31,7 +31,7 @@ create or replace function public._nk0(s text) returns text language sql immutab
   select regexp_replace(replace(replace(replace(replace(coalesce(s, ''), '\n', ''), E'\n', ''), '‧', '·'), '∙', '·'),
                         '[[:space:]·ㆍ･()\[\]/,.\-]', '', 'g') $$;
 insert into public.biz_sebu_fill (year, gubun, "소관", "세부사업명", "세부예산", "비고")
-select e.year, e.gubun, e."소관", e."세부사업명", round(l."지방비", 6),   -- 목록 값의 소수 끝자리 잡음 제거
+select e.year, e.gubun, e."소관", e."세부사업명", round(l."지방비", 6),   -- 목록 값의 소수점 끝자리 오차 제거
        '세부예산 = 2022년 현황조사 목록의 세부사업 지방비(원자료에 총액 없음)'
   from (select distinct year, gubun, "소관", "세부사업명" from public.biz where "세부예산" is null) e
   join public.biz_list_src l on l.year = e.year and l.gubun = e.gubun and l."소관약칭" = e."소관"

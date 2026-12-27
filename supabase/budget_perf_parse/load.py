@@ -1,4 +1,4 @@
-"""parsed.jsonl → budget_perf_doc / budget_perf_indicator (일회용 적재 함수 tmp_load_budget_perf 사용).
+"""parsed.jsonl → budget_perf_doc / budget_perf_indicator 적재(일회용 적재 함수 tmp_load_budget_perf 사용).
 환경변수: SUPA_URL, SUPA_KEY(publishable), LOAD_TOKEN_FILE"""
 import json, os, re, sys, urllib.request
 src = sys.argv[1]

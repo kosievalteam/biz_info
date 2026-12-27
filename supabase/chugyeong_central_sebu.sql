@@ -3,18 +3,18 @@
 --
 --  · 원자료: central_chugyeong (supabase/central_chugyeong.sql)
 --      예산 = 열린재정 세목 예산편성현황(추경포함) 국회확정, 기금 = 2027 정부안 예산서 전년추경
---  · 중앙부처 세부사업(biz_sebu, gubun='중앙부처')과 (연도 · 소관 · 세부사업명)으로 짝짓습니다.
---      추경 값이 있는 행만 후보입니다. 소관은 띄어쓰기 무시, 이름은 소문자·'㎓'→'ghz' 뒤 한글·영문·숫자만 비교.
---      ① 이름 — 2026 세부사업 행을 2027 구조 행보다 먼저, 그다음 본예산이 세부예산과 같은(가까운) 쪽
---      ② 이름이 안 맞으면: 같은 소관에서 본예산 = 세부예산 이고 이름 첫 두 글자가 같은 후보가 하나뿐일 때
+--  · 중앙부처 세부사업(biz_sebu, gubun='중앙부처')과 (연도 · 소관 · 세부사업명)으로 매칭합니다.
+--      추경 값이 있는 행만 후보입니다. 소관은 띄어쓰기 무시, 이름은 소문자 변환·'㎓'→'ghz' 치환 후 한글·영문·숫자만 비교.
+--      ① 이름 — 2026 세부사업 행을 2027 구조 행보다 우선하고, 다음으로 본예산이 세부예산과 같은(가까운) 쪽
+--      ② 이름이 일치하지 않으면: 같은 소관에서 본예산 = 세부예산 이고 이름 첫 두 글자가 같은 후보가 하나뿐일 때
 --         (예: '수출지원기반활용사업' = '수출지원기반활용', '일반보증 대위변제' = '일반보증'(2027 이름),
 --              '산재근로자 재활복지지원' = '산재노동자 일터복귀종합지원'(2027 이름))
---  · 중앙부처는 추경 자료가 사업 전체에 있어, 추경에서 바뀌지 않은 사업도 값(= 본예산)이 보입니다.
---    (지자체는 시도 명세서에 바뀐 사업만 실려 빈칸이 많습니다 — supabase/chugyeong_sebu.sql)
+--  · 중앙부처는 추경 자료가 사업 전체에 있어 추경에서 바뀌지 않은 사업도 값(= 본예산)이 표시됩니다.
+--    (지자체는 시도 명세서에 변경된 사업만 실려 빈칸이 많습니다 — supabase/chugyeong_sebu.sql)
 --  · 추경일은 원자료에 없어 비워 둡니다.
 --  · biz_chugyeong_all = 지자체(biz_chugyeong) + 중앙부처(biz_chugyeong_central), gubun 열로 구분.
---    sebu_search 는 이 뷰를 gubun 까지 맞춰 붙입니다.
---  · 다시 실행해도 됩니다(create or replace).
+--    sebu_search 는 이 뷰를 gubun 까지 일치시켜 조인합니다.
+--  · 다시 실행할 수 있습니다(create or replace).
 -- =====================================================================
 
 create or replace view public.biz_chugyeong_central
@@ -36,7 +36,7 @@ with s as (
    order by s.year, s."소관", s."세부사업명",
             (c."출처" <> '2027 예산서(2027 구조)') desc,
             (round(c."본예산") = round(s."세부예산")) desc, abs(c."본예산" - s."세부예산") nulls last, c.id
-), a as (           -- ② 금액 + 이름 첫 두 글자, 후보가 하나뿐 (2027 구조 행 포함)
+), a as (           -- ② 금액 + 이름 첫 두 글자, 후보가 하나뿐인 경우 (2027 구조 행 포함)
   select s.year, s."소관", s."세부사업명", min(c.id) cid, '금액·이름 앞부분'::text how
     from s join c on c.year = s.year and c.sk = s.sk and round(c."본예산") = round(s."세부예산")
                  and left(c.nk, 2) = left(s.nk, 2)
@@ -75,14 +75,14 @@ union all
 select '중앙부처', year, "소관", "세부사업명", "당해추경", "추경증감", "추경회차", "추경상태",
        "추경일", "추경일구분", "추경이력", "추경정부안", "추경출처"
   from public.biz_chugyeong_central
- --  (2026-12-26) 추경에서 금액이 바뀌지 않은 사업(추경증감 = 0)은 빼서 '당해년도 추경'을 빈칸으로 둡니다.
- --  지자체(명세서에 바뀐 사업만 실림)와 같은 기준. 바뀌지 않은 사업의 값은 biz_chugyeong_central 에 그대로 있습니다.
+ --  (2026-12-26) 추경에서 금액이 바뀌지 않은 사업(추경증감 = 0)은 제외해 '당해년도 추경'을 빈칸으로 둡니다.
+ --  지자체(명세서에 변경된 사업만 수록)와 같은 기준. 변경되지 않은 사업의 값은 biz_chugyeong_central 에 그대로 남아 있습니다.
  where "추경증감" is null or abs("추경증감") >= 0.5;
 
 revoke all on public.biz_chugyeong_all from anon, authenticated;
 grant select on public.biz_chugyeong_all to authenticated;
 
--- 세부사업 검색: 기존과 같고, 추경 열을 지자체·중앙부처 모두에 붙입니다(+ 추경정부안·추경출처).
+-- 세부사업 검색: 기존과 같으며, 추경 열을 지자체·중앙부처 모두에 조인합니다(+ 추경정부안·추경출처).
 -- ※ 2026-12-26: sebu_search 최신 판은 supabase/perf_trend_link.sql 입니다(평가이력에 등급 추이 자료 추가).
 create or replace function public.sebu_search(
   p_years integer[] default null, p_gubun text default null, p_somewon text[] default null,
