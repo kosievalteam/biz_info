@@ -879,7 +879,7 @@ function gonggoDocIcon(r){
 function allDocIcon(r){
   if(STORAGE_YEARS.indexOf(String(r.year)) === -1) return "";
   //  국회확정 줄의 사업설명서는 이름이 맞는 정부안 사업설명서입니다(국회확정본은 아직 수집 전).
-  return fileIcon(r["예산서키"], r["예산서"], r["예산구분"] === "국회확정" ? "정부안 사업설명서 내려받기 (국회확정본은 아직 없음)" : "사업설명서 내려받기");
+  return fileIcon(r["예산서키"], r["예산서"], r["예산구분"] === "국회확정" ? "정부안 사업설명서 내려받기(국회확정본 미수집)" : "사업설명서 내려받기");
 }
 function stageTag(r){
   const g = r["예산구분"];
@@ -1223,7 +1223,7 @@ function buildRail(){
   const fb = document.createElement("button");
   fb.className = "ghead all" + (state.mode==="전부처" ? " on" : "");
   fb.dataset.g = "전부처"; fb.textContent = "전부처 재정사업";
-  fb.title = "중소기업 지원사업에 해당하지 않는 중앙부처 재정사업의 예산서";
+  fb.title = "중소기업 지원사업이 아닌 중앙부처 재정사업";
   fb.onclick = () => setMode("전부처", true);
   fg.appendChild(fb); box.appendChild(fg);
 }
