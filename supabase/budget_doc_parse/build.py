@@ -3,7 +3,8 @@ import sys, json, re, collections
 
 src, allbiz_path, outp = sys.argv[1], sys.argv[2], sys.argv[3]
 START = json.loads(sys.argv[4])  # 시작 id
-YEAR = 2026
+import os
+YEAR = int(os.environ.get('YEAR', '2026'))
 PREFIX = f'all_budget/{YEAR}/'
 
 allbiz = json.load(open(allbiz_path))  # {예산서키: {소관,...}}

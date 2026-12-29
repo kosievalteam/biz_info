@@ -119,6 +119,13 @@ def strip_bul(s):
 
 # ---------------- 섹션 나누기 ----------------
 KEYS = [
+    # 간이 서식(번호. 제목) — 짧은 줄만
+    (r'^\d{1,2}\s*\.\s*(예산|예산안|지출|지출계획|사업비|계획)\s*(안)?\s*총괄.{0,20}$', 'total'),
+    (r'^\d{1,2}\s*\.\s*사업\s*목적.{0,20}$', 'purpose'),
+    (r'^\d{1,2}\s*\.\s*사업\s*근거.{0,20}$', 'law'),
+    (r'^\d{1,2}\s*\.\s*주요\s*내용.{0,20}$', 'main'),
+    (r'^\d{1,2}\s*\.\s*사업\s*(집행|진행)\s*절차.{0,40}$', 'proc'),
+    (r'^[ㅇo○◦]\s*추진\s*경위\s*[:：]?\s*$', 'hist'),
     (r'^(가\s*\.|□)\s*(예산|예산안|지출|지출계획|사업비|계획)?\s*(안)?\s*총괄', 'total'),
     (r'^□\s*(기능별|내역사업별|목별|비목별|세부사업별)', 'amount'),
     (r'^나\s*\.\s*사업\s*설명', 'desc'),
@@ -1258,8 +1265,8 @@ def parse_unit(bl):
     hl = blocks_lines(sec.get('hist', []))
     b['추진경위'] = '\n'.join(hl) or None
     b['history'] = parse_hist(hl)
-    parse_scale(sec.get('scale', []), b)
-    parse_system(sec.get('system', []), names, b)
+    parse_scale(sec.get('scale', []) + sec.get('main', []), b)
+    parse_system(sec.get('system', []) + sec.get('main', []), names, b)
     b['calc'] = parse_calc(sec.get('calc', []), names)
     b['perf'] = parse_perf(sec.get('perf', []))
     b['result'] = parse_result(sec.get('result', []))
@@ -1292,8 +1299,14 @@ def split_units(bl):
     return [bl[s:(starts[n + 1] if n + 1 < len(starts) else len(bl))] for n, s in enumerate(starts)]
 
 
+_SUR = re.compile('[\ud800-\udfff]')
+def _clean(x):
+    if isinstance(x, str): return _SUR.sub('', x)
+    if isinstance(x, list): return [_clean(y) for y in x]
+    if isinstance(x, tuple): return tuple(_clean(y) for y in x)
+    return x
 def parse_file(path):
-    bl = H.blocks(path)
+    bl = [_clean(x) for x in H.blocks(path)]
     units = split_units(bl)
     res = []
     for n, u in enumerate(units, 1):
@@ -1301,7 +1314,7 @@ def parse_file(path):
         b['파일내순번'] = n
         txt = H.render(u) if hasattr(H, 'render') else json.dumps(u, ensure_ascii=False)
         b['_hash'] = hashlib.md5(re.sub(r'\s', '', txt).encode()).hexdigest()
-        b['서식'] = '2026' if any(k == 'total' for k in b['_secs']) or b.get('세부사업명') else '기타'
+        b['서식'] = ('간이' if 'desc' not in b['_secs'] and 'amount' not in b['_secs'] else str(Y)) if ('total' in b['_secs'] or b.get('세부사업명')) else '기타'
         res.append(b)
     return res
 

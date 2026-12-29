@@ -1,6 +1,7 @@
 import sys, os, json, traceback, multiprocessing as mp
 sys.path.insert(0, os.path.dirname(__file__))
 import parse26 as PZ
+PZ.Y = int(os.environ.get('YEAR', '2026'))
 def work(f):
     try:
         us = PZ.parse_file(f)

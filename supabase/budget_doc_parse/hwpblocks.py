@@ -80,7 +80,9 @@ def _walk(recs, blocks):
                     tb = _table(recs[j:k])
                     if txt.strip():
                         blocks.append(('p', txt.strip())); txt = ''
-                    if tb:
+                    if isinstance(tb, tuple):
+                        blocks.extend(tb[1])
+                    elif tb:
                         blocks.append(('t', tb))
                     j = k
                 else:
@@ -115,6 +117,7 @@ def _table(recs):
     if not rows or not cols:
         return None
     grid = [['' for _ in range(cols)] for _ in range(rows)]
+    subs = []
     i, n = 1, len(recs)
     while i < n:
         t, l, b = recs[i]
@@ -123,12 +126,22 @@ def _table(recs):
             j = i + 1
             while j < n and not (recs[j][0] == TAG_LIST_HEADER and recs[j][1] == ctrl_lv + 1):
                 j += 1
+            sub = []
+            if recs[i + 1:j]:
+                _walk(recs[i + 1:j], sub)
             txt = _flat_text(recs[i + 1:j])
             if r < rows and c < cols:
                 grid[r][c] = txt.strip()
+                subs.append((r, c, sub))
             i = j
         else:
             i += 1
+    # 바깥 틀 표(칸 3개 이하, 안에 표가 있음)는 풀어서 안의 블록을 돌려줍니다
+    if rows * cols <= 3 and any(k == 't' for _, _, sb in subs for k, _ in sb):
+        out = []
+        for _, _, sb in sorted(subs):
+            out += sb
+        return ('unwrap', out)
     return grid
 
 
@@ -183,7 +196,14 @@ def _x_walk(container, blocks):
                 elif ch.tag == HP + 'tbl':
                     if txt.strip():
                         blocks.append(('p', txt.strip())); txt = ''
-                    blocks.append(('t', _x_table(ch)))
+                    tcs = ch.findall(HP + 'tr/' + HP + 'tc')
+                    if len(tcs) <= 3 and ch.find('.//' + HP + 'tbl') is not None:
+                        for tc in tcs:
+                            sl = tc.find(HP + 'subList')
+                            if sl is not None:
+                                _x_walk(sl, blocks)
+                    else:
+                        blocks.append(('t', _x_table(ch)))
         if txt.strip():
             blocks.append(('p', txt.strip()))
 
