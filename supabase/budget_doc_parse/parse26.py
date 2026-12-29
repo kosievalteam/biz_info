@@ -1265,7 +1265,7 @@ def parse_unit(bl):
     hl = blocks_lines(sec.get('hist', []))
     b['추진경위'] = '\n'.join(hl) or None
     b['history'] = parse_hist(hl)
-    parse_scale(sec.get('scale', []) + sec.get('main', []), b)
+    parse_scale(sec.get('scale', []) + sec.get('main', []) + [x for x in sec.get('tpc', []) if x[0] == 't'], b)
     parse_system(sec.get('system', []) + sec.get('main', []), names, b)
     b['calc'] = parse_calc(sec.get('calc', []), names)
     b['perf'] = parse_perf(sec.get('perf', []))

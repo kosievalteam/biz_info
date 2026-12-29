@@ -35,7 +35,8 @@ units.sort(key=lambda x: (x[0], x[1]['파일내순번']))
 # 중복 묶음: 내용이 같은 사업
 byh = collections.defaultdict(list)
 for i, (k, u) in enumerate(units):
-    byh[u['_hash']].append(i)
+    if u['_secs']:  # 빈 문서는 서로 같아도 중복으로 묶지 않음
+        byh[u['_hash']].append(i)
 grp = {}
 g = START['dup']
 for h, lst in sorted(byh.items(), key=lambda x: min(x[1])):
